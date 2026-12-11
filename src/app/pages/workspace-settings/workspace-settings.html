@@ -1,0 +1,233 @@
+<div class="mx-auto flex w-full max-w-3xl flex-col gap-gutter-xl">
+  <div>
+    <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
+      Workspace Settings
+    </h1>
+    <p
+      class="mt-1 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+    >
+      Manage the workspace name, who is in it, and what members can do.
+    </p>
+  </div>
+
+  @if (!workspace.workspace()) {
+    <p
+      class="rounded-md border border-light-outline-variant bg-light-surface-container p-gutter-md font-body text-body-sm dark:border-dark-outline-variant dark:bg-dark-surface-container"
+    >
+      Workspace settings aren't set up yet. Run
+      <code class="font-mono text-mono-md">schema_v3.sql</code> in the Supabase SQL Editor, then
+      reload.
+    </p>
+  } @else {
+    <!-- General -->
+    <section aria-labelledby="general-title" [class]="card">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <h2 id="general-title" class="font-title text-title-md">General</h2>
+        @if (!workspace.isOwner()) {
+          <span
+            class="rounded-sm border border-light-outline-variant bg-light-surface-container px-gutter-sm py-0.5 font-label text-label-sm text-light-on-surface-variant dark:border-dark-outline-variant dark:bg-dark-surface-container-high dark:text-dark-on-surface-variant"
+            >Only the owner can edit</span
+          >
+        }
+      </div>
+
+      <div class="mt-gutter-lg grid gap-gutter-lg">
+        <div class="grid gap-1">
+          <label for="ws-name" class="font-label text-label-lg">Workspace name</label>
+          <input
+            id="ws-name"
+            type="text"
+            maxlength="60"
+            [class]="nameInvalid() ? fieldBad : fieldOk"
+            [attr.aria-invalid]="nameInvalid()"
+            [readOnly]="!workspace.isOwner()"
+            [value]="name()"
+            (input)="name.set($any($event.target).value)"
+          />
+          @if (nameInvalid()) {
+            <p role="alert" class="font-label text-label-md text-light-error dark:text-dark-error">
+              Enter a name.
+            </p>
+          }
+        </div>
+        <div class="grid gap-1">
+          <label for="ws-description" class="font-label text-label-lg">Description</label>
+          <textarea
+            id="ws-description"
+            rows="3"
+            maxlength="300"
+            [class]="fieldOk"
+            [readOnly]="!workspace.isOwner()"
+            [value]="description()"
+            (input)="description.set($any($event.target).value)"
+          ></textarea>
+        </div>
+      </div>
+
+      @if (workspace.isOwner()) {
+        <div class="mt-gutter-lg flex items-center gap-gutter-md">
+          <button
+            type="button"
+            [class]="primaryBtn"
+            [disabled]="!generalDirty() || nameInvalid() || savingGeneral()"
+            (click)="saveGeneral()"
+          >
+            {{ savingGeneral() ? 'Saving...' : 'Save changes' }}
+          </button>
+          @if (generalSaved() && !generalDirty()) {
+            <span role="status" class="font-label text-label-md text-success dark:text-dark-primary"
+              >Saved</span
+            >
+          }
+        </div>
+      }
+    </section>
+
+    <!-- Members -->
+    <section aria-labelledby="members-title" [class]="card">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <h2 id="members-title" class="font-title text-title-md">
+          Members
+          <span
+            class="font-label text-label-md tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >({{ workspace.members().length }})</span
+          >
+        </h2>
+        <button
+          type="button"
+          [class]="secondaryBtn"
+          class="inline-flex items-center gap-1.5"
+          (click)="inviteOpen.set(true)"
+        >
+          <ng-icon name="lucideUserPlus" size="16" aria-hidden="true" />
+          Invite member
+        </button>
+      </div>
+
+      <ul
+        class="mt-gutter-lg divide-y divide-light-outline-variant dark:divide-dark-outline-variant"
+      >
+        @for (m of workspace.members(); track m.id) {
+          <li class="flex items-center justify-between gap-gutter-md py-gutter-md">
+            <div class="flex min-w-0 items-center gap-gutter-md">
+              <span
+                class="flex size-9 shrink-0 items-center justify-center rounded-full font-label text-label-md"
+                [ngClass]="
+                  m.id === workspace.workspace()?.owner_id
+                    ? 'bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary'
+                    : 'bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container'
+                "
+                aria-hidden="true"
+                >{{ m.username.slice(0, 2).toUpperCase() }}</span
+              >
+              <div class="min-w-0">
+                <p class="truncate font-label text-label-lg">
+                  {{ m.username }}
+                  @if (m.id === me()) {
+                    <span
+                      class="font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                      >(you)</span
+                    >
+                  }
+                </p>
+                <p
+                  class="truncate font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                >
+                  {{ m.email }}
+                </p>
+              </div>
+            </div>
+            <span
+              class="shrink-0 rounded-sm border px-gutter-sm py-0.5 font-label text-label-sm"
+              [ngClass]="roleClass(m.id)"
+              >{{ roleLabel(m.id) }}</span
+            >
+          </li>
+        }
+      </ul>
+    </section>
+
+    <!-- Permissions -->
+    <section aria-labelledby="perm-title" [class]="card">
+      <h2 id="perm-title" class="font-title text-title-md">Permissions</h2>
+      <div class="mt-gutter-lg flex items-start justify-between gap-gutter-xl">
+        <div>
+          <p id="perm-label" class="font-label text-label-lg">Allow members to edit content</p>
+          <p
+            id="perm-desc"
+            class="mt-1 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >
+            When off, members become read-only: every page stays readable and searchable, but
+            creating, editing, moving and deleting are disabled. The owner can always edit.
+          </p>
+          @if (!workspace.isOwner()) {
+            <p
+              class="mt-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >
+              Only the workspace owner can change this.
+            </p>
+          }
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-labelledby="perm-label"
+          aria-describedby="perm-desc"
+          [attr.aria-checked]="workspace.workspace()?.allow_member_edit"
+          [disabled]="!workspace.isOwner() || savingPerm()"
+          [ngClass]="workspace.workspace()?.allow_member_edit ? trackOn : trackOff"
+          class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-transparent transition-colors duration-state-change disabled:opacity-50"
+          (click)="togglePermission()"
+        >
+          <span
+            class="inline-block size-4 rounded-full bg-white shadow transition-transform duration-state-change"
+            [ngClass]="workspace.workspace()?.allow_member_edit ? 'translate-x-6' : 'translate-x-1'"
+          ></span>
+        </button>
+      </div>
+      @if (permError()) {
+        <p
+          role="alert"
+          class="mt-gutter-md font-label text-label-md text-light-error dark:text-dark-error"
+        >
+          {{ permError() }}
+        </p>
+      }
+    </section>
+  }
+</div>
+
+<!-- Invite dialog -->
+<dialog
+  #inviteDialog
+  aria-labelledby="invite-title"
+  class="m-auto w-full max-w-md rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-0 text-light-on-surface shadow-lg backdrop:bg-black/40 dark:border-dark-outline-variant dark:bg-dark-surface-container-high dark:text-dark-on-surface"
+  (close)="inviteOpen.set(false)"
+>
+  <div class="flex flex-col gap-gutter-md p-gutter-xl">
+    <h2 id="invite-title" class="font-headline text-headline-sm">Invite a member</h2>
+    <p
+      class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+    >
+      Sign-ups are closed, so new people are added from the Supabase dashboard:
+    </p>
+    <ol class="list-decimal space-y-1 pl-5 font-body text-body-md">
+      <li>Open <strong>Authentication &rarr; Users</strong>.</li>
+      <li>Click <strong>Add user &rarr; Create new user</strong>.</li>
+      <li>
+        Enter their email and a temporary password, and tick <strong>Auto Confirm User</strong>.
+      </li>
+      <li>
+        Tell them to use <strong>Forgot password</strong> on the sign-in page to choose their own.
+      </li>
+    </ol>
+    <p
+      class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+    >
+      They appear in this list as soon as they have signed up.
+    </p>
+    <div class="flex justify-end">
+      <button type="button" [class]="primaryBtn" (click)="inviteOpen.set(false)">Got it</button>
+    </div>
+  </div>
+</dialog>

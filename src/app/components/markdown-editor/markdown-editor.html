@@ -1,0 +1,34 @@
+<div
+  class="rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container overflow-hidden"
+>
+  @if (showToolbar()) {
+    <app-editor-toolbar
+      [headingLabel]="commands.headingLabel()"
+      (format)="commands.format($event)"
+      (linkRequested)="openLinkDialog()"
+    />
+  }
+
+  <hlm-resizable-group>
+    <hlm-resizable-panel defaultSize="50" [class.hidden]="mode() === 'read'">
+      <div #cm class="md-editor__source" [class.hidden]="mode() === 'read'"></div>
+    </hlm-resizable-panel>
+
+    @if (mode() === 'split') {
+      <hlm-resizable-handle withHandle />
+    }
+
+    @if (mode() !== 'source') {
+      <hlm-resizable-panel defaultSize="50">
+        <app-editor-preview class="md-editor__preview" [source]="value()" />
+      </hlm-resizable-panel>
+    }
+  </hlm-resizable-group>
+</div>
+
+<app-link-dialog
+  [open]="linkOpen()"
+  [initialText]="linkText()"
+  (submitted)="applyLink($event)"
+  (closed)="linkOpen.set(false)"
+/>

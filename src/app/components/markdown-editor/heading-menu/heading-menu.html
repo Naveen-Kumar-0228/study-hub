@@ -1,0 +1,39 @@
+<button
+  type="button"
+  aria-haspopup="menu"
+  class="w-23.5 inline-flex items-center justify-between gap-1 px-gutter-sm py-1 rounded-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-md transition-colors duration-state-change"
+  [attr.aria-expanded]="open()"
+  (mousedown)="$event.preventDefault()"
+  (click)="open.update((v) => !v)"
+>
+  <span>{{ label() }}</span>
+  <ng-icon
+    name="lucideChevronDown"
+    size="14"
+    class="text-light-on-surface-variant dark:text-dark-on-surface-variant"
+    aria-hidden="true"
+  />
+</button>
+
+@if (open()) {
+  <div
+    role="menu"
+    class="absolute left-0 top-full z-20 mt-1 w-48 rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-1 shadow-md dark:border-dark-outline-variant dark:bg-dark-surface-container-high"
+  >
+    @for (o of options; track o.action) {
+      <button
+        type="button"
+        role="menuitem"
+        class="flex w-full items-center justify-between px-gutter-md py-1.5 text-left font-label text-label-lg text-light-on-surface hover:bg-light-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container"
+        (mousedown)="$event.preventDefault()"
+        (click)="choose(o.action)"
+      >
+        <span>{{ o.label }}</span>
+        <span
+          class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >{{ o.hint }}</span
+        >
+      </button>
+    }
+  </div>
+}

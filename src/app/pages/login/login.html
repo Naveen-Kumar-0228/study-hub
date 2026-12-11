@@ -1,0 +1,283 @@
+<main
+  class="min-h-dvh flex flex-col items-center justify-center p-gutter-lg relative overflow-hidden bg-light-background dark:bg-dark-background"
+>
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 1200 800"
+    fill="none"
+    class="pointer-events-none absolute inset-0 w-full h-full text-light-outline-variant dark:text-dark-outline-variant opacity-70"
+  >
+    <line x1="180" y1="180" x2="360" y2="260" stroke="currentColor" stroke-width="1"></line>
+    <line x1="360" y1="260" x2="260" y2="480" stroke="currentColor" stroke-width="1"></line>
+    <line x1="880" y1="160" x2="1020" y2="300" stroke="currentColor" stroke-width="1"></line>
+    <line x1="1020" y1="300" x2="920" y2="540" stroke="currentColor" stroke-width="1"></line>
+    <line x1="880" y1="160" x2="760" y2="320" stroke="currentColor" stroke-width="1"></line>
+    <circle cx="180" cy="180" r="4" fill="currentColor"></circle>
+    <circle cx="360" cy="260" r="5" fill="currentColor"></circle>
+    <circle cx="260" cy="480" r="4" fill="currentColor"></circle>
+    <circle cx="880" cy="160" r="4" fill="currentColor"></circle>
+    <circle cx="1020" cy="300" r="5" fill="currentColor"></circle>
+    <circle cx="920" cy="540" r="4" fill="currentColor"></circle>
+    <circle cx="760" cy="320" r="3" fill="currentColor"></circle>
+  </svg>
+
+  <div class="w-full max-w-md flex flex-col gap-gutter-xl relative z-10">
+    <div class="flex flex-col items-center text-center gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span
+          class="w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-headline text-title-md"
+          >N</span
+        >
+        <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface"
+          >Noto</span
+        >
+      </div>
+      <span
+        class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+        >Think clearly. Connect everything.</span
+      >
+    </div>
+
+    @if (mode() === 'signin') {
+      <section
+        aria-labelledby="login-heading"
+        class="p-gutter-xl rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-lg"
+      >
+        @if (error()) {
+          <p class="text-sm text-red-600 text-center">{{ error() }}</p>
+        }
+        <div class="flex flex-col gap-gutter-xs">
+          <h1
+            id="login-heading"
+            class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface"
+          >
+            Welcome back
+          </h1>
+          <p
+            class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >
+            Sign in to your shared Engineering Wiki workspace.
+          </p>
+        </div>
+
+        <form class="flex flex-col gap-gutter-md" (submit)="$event.preventDefault(); signIn()">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+              >Email</span
+            >
+            <div class="relative flex items-center">
+              <span
+                aria-hidden="true"
+                class="flex absolute left-3 text-light-outline pointer-events-none"
+              >
+                <ng-icon name="lucideMail" size="16" />
+              </span>
+              <input
+                type="email"
+                inputmode="email"
+                autocomplete="email"
+                autocapitalize="off"
+                [spellcheck]="false"
+                placeholder="you@noto.app"
+                required
+                [value]="email()"
+                (input)="email.set($any($event.target).value)"
+                (blur)="emailTouched.set(true)"
+                [attr.aria-invalid]="showEmailError()"
+                [attr.aria-describedby]="showEmailError() ? 'email-error' : null"
+                [ngClass]="showEmailError() ? fieldBad : fieldOk"
+                class="w-full pl-9 pr-gutter-md py-gutter-sm rounded border bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface font-body text-body-md placeholder:text-light-outline focus:outline-none focus:ring-2 transition-colors duration-state-change"
+              />
+            </div>
+          </label>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label
+              for="login-password"
+              class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+              >Password</label
+            >
+            <div class="relative flex items-center">
+              <span
+                aria-hidden="true"
+                class="flex absolute left-3 text-light-outline pointer-events-none"
+              >
+                <ng-icon name="lucideLock" size="16" />
+              </span>
+              <input
+                id="login-password"
+                [type]="showPassword() ? 'text' : 'password'"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                required
+                [value]="password()"
+                (input)="password.set($any($event.target).value)"
+                (keydown.enter)="signIn()"
+                [attr.aria-invalid]="showPasswordError()"
+                [attr.aria-describedby]="showPasswordError() ? 'password-error' : null"
+                [ngClass]="showPasswordError() ? fieldBad : fieldOk"
+                class="w-full pl-9 pr-10 py-gutter-sm rounded border bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface font-body text-body-md placeholder:text-light-outline focus:outline-none focus:ring-2 transition-colors duration-state-change"
+              />
+              <button
+                id="toggle-password"
+                type="button"
+                (click)="showPassword.update((value) => !value)"
+                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                class="flex absolute right-2.5 p-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface transition-colors cursor-pointer"
+              >
+                @if (showPassword()) {
+                  <ng-icon name="lucideEyeOff" size="16" />
+                } @else {
+                  <ng-icon name="lucideEye" size="16" />
+                }
+              </button>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-gutter-sm">
+            <button
+              type="button"
+              (click)="setMode('reset')"
+              class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline cursor-pointer"
+            >
+              Forgot password?
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm mt-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            [disabled]="loading() || !email() || !password()"
+          >
+            <span>{{ loading() ? 'Signing in...' : 'Sign in' }}</span>
+          </button>
+        </form>
+      </section>
+
+      <p
+        class="text-center font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+      >
+        Shared workspace access is managed by your workspace owner.
+      </p>
+    } @else {
+      <section
+        aria-labelledby="reset-heading"
+        class="p-gutter-xl rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-lg"
+      >
+        @if (!sent()) {
+          <div id="reset-form-state" class="flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1
+                id="reset-heading"
+                class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface"
+              >
+                Reset your password
+              </h1>
+              <p
+                class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty"
+              >
+                Enter the email address for your Noto account and we will send a password reset
+                link.
+              </p>
+            </div>
+
+            <form
+              id="forgot-form"
+              class="flex flex-col gap-gutter-md"
+              (submit)="sendReset(); $event.preventDefault()"
+            >
+              <label class="flex flex-col gap-gutter-xs">
+                <span
+                  class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+                  >Email</span
+                >
+                <div class="relative flex items-center">
+                  <span
+                    aria-hidden="true"
+                    class="flex absolute left-3 text-light-outline pointer-events-none"
+                  >
+                    <ng-icon name="lucideMail" size="16" />
+                  </span>
+                  <input
+                    id="reset-email"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="elena@noto.app"
+                    required
+                    [value]="email()"
+                    (input)="email.set($any($event.target).value)"
+                    (keydown.enter)="sendReset()"
+                    [class]="showEmailError() ? fieldBad : fieldOk"
+                    (blur)="emailTouched.set(true)"
+                    [attr.aria-invalid]="showEmailError()"
+                    [attr.aria-describedby]="showEmailError() ? 'email-error' : null"
+                    [ngClass]="showEmailError() ? fieldBad : fieldOk"
+                    [disabled]="loading()"
+                    [attr.aria-busy]="loading()"
+                    [attr.aria-label]="showEmailError() ? emailError() : null"
+                    class="w-full pl-9 pr-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md placeholder:text-light-outline focus:outline-none focus:ring-2 focus:ring-light-primary focus:border-light-primary transition-colors duration-state-change"
+                  />
+                </div>
+              </label>
+
+              <button
+                type="submit"
+                [disabled]="loading()"
+                [attr.aria-busy]="loading()"
+                class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change"
+              >
+                <span>{{ loading() ? 'Sending...' : 'Send reset link' }}</span>
+              </button>
+            </form>
+          </div>
+        } @else {
+          <div id="reset-sent-state" class="hidden flex-col gap-gutter-md">
+            <div
+              class="w-9 h-9 rounded-full bg-success-container text-on-success-container flex items-center justify-center"
+            >
+              <ng-icon name="lucideMailCheck" size="16" />
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2
+                class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface"
+              >
+                Check your email
+              </h2>
+              <p
+                class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty"
+              >
+                We sent a password reset link to
+                <span
+                  id="sent-email-text"
+                  class="font-label text-light-on-surface dark:text-dark-on-surface"
+                  >elena@noto.app</span
+                >. The link expires in 30 minutes.
+              </p>
+            </div>
+            <button
+              id="resend-btn"
+              type="button"
+              class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer"
+            >
+              <span>Resend link</span>
+            </button>
+          </div>
+        }
+
+        <!-- Back to Sign In -->
+        <div
+          class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center"
+        >
+          <button
+            type="button"
+            (click)="setMode('signin')"
+            class="inline-flex items-center gap-1.5 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary transition-colors cursor-pointer"
+          >
+            <ng-icon name="lucideArrowLeft" size="16" />
+            <span>Back to sign in</span>
+          </button>
+        </div>
+      </section>
+    }
+  </div>
+</main>

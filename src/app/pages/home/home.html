@@ -1,0 +1,694 @@
+<div
+  class="w-full max-w-5xl mx-auto px-gutter-lg sm:px-gutter-xl py-section flex flex-col gap-section"
+>
+  <!-- Welcome & Quick Capture -->
+  <section aria-labelledby="welcome-heading" class="flex flex-col gap-gutter-lg">
+    <div class="flex flex-col gap-gutter-xs">
+      <h1
+        id="welcome-heading"
+        data-design-text-token="headline-lg"
+        class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance"
+      >
+        Good morning, Elena
+      </h1>
+      <p
+        data-design-text-token="body-md"
+        class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+      >
+        Engineering Wiki · Think clearly. Connect everything.
+      </p>
+    </div>
+
+    <!-- Quick Capture Card -->
+    <div
+      class="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md"
+    >
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <i
+            data-lucide="zap"
+            class="w-4 h-4 text-light-primary dark:text-dark-primary shrink-0"
+            aria-hidden="true"
+          ></i>
+          <span
+            data-design-text-token="title-sm"
+            class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"
+            >Quick capture</span
+          >
+        </div>
+        <span
+          data-design-text-token="label-sm"
+          class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >Markdown supported · <code class="font-mono text-mono-sm">Cmd+Shift+N</code></span
+        >
+      </div>
+
+      <textarea
+        rows="2"
+        aria-label="Quick capture note"
+        placeholder="Jot down an idea, link a [[Page Name]], or capture a meeting snippet..."
+        class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md placeholder:text-light-outline focus:outline-none focus:ring-2 focus:ring-light-primary focus:border-light-primary transition-colors duration-state-change resize-none"
+      ></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <span
+          data-design-text-token="body-sm"
+          class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >Saves privately to Quick Notes; move to shared pages anytime.</span
+        >
+        <div class="flex items-center gap-gutter-sm">
+          <button
+            data-component-id="button-secondary"
+            data-component-type="button"
+            data-component-variant="secondary"
+            type="button"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change"
+          >
+            <span data-design-text-token="label-lg">Open in editor</span>
+          </button>
+          <button
+            data-component-id="button-primary"
+            data-component-type="button"
+            data-component-variant="primary"
+            type="button"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change"
+          >
+            <span data-design-text-token="label-lg">Save quick note</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Favorite Pages -->
+  <section aria-labelledby="favorites-heading" class="flex flex-col gap-gutter-md">
+    <div class="flex items-center justify-between">
+      <h2
+        id="favorites-heading"
+        data-design-text-token="title-md"
+        class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface"
+      >
+        Favorites
+      </h2>
+      <a
+        href="#favorites"
+        data-design-text-token="label-md"
+        class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline"
+        >View all</a
+      >
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 items-stretch gap-gutter-md">
+      <a
+        href="#sync-architecture"
+        data-component-id="card-interactive"
+        data-component-type="card"
+        data-component-variant="interactive"
+        class="h-full p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change flex flex-col justify-between gap-gutter-sm"
+      >
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <i
+                data-lucide="file-text"
+                class="w-4 h-4 text-light-primary shrink-0"
+                aria-hidden="true"
+              ></i>
+              <h3
+                data-design-text-token="title-md"
+                class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface"
+              >
+                Sync Architecture
+              </h3>
+            </div>
+            <i
+              data-lucide="star"
+              class="w-3.5 h-3.5 text-light-primary fill-current shrink-0"
+              aria-hidden="true"
+            ></i>
+          </div>
+          <p
+            data-design-text-token="body-sm"
+            class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty"
+          >
+            Local-first CRDT sync specification and HLC conflict ordering.
+          </p>
+        </div>
+        <span
+          data-design-text-token="label-sm"
+          class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums"
+          >Architecture · Edited 2m ago</span
+        >
+      </a>
+
+      <a
+        href="#crdt-rules"
+        data-component-id="card-interactive"
+        data-component-type="card"
+        data-component-variant="interactive"
+        class="h-full p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change flex flex-col justify-between gap-gutter-sm"
+      >
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <i
+                data-lucide="file-text"
+                class="w-4 h-4 text-light-primary shrink-0"
+                aria-hidden="true"
+              ></i>
+              <h3
+                data-design-text-token="title-md"
+                class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface"
+              >
+                CRDT Merge Rules
+              </h3>
+            </div>
+            <i
+              data-lucide="star"
+              class="w-3.5 h-3.5 text-light-primary fill-current shrink-0"
+              aria-hidden="true"
+            ></i>
+          </div>
+          <p
+            data-design-text-token="body-sm"
+            class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty"
+          >
+            Deterministic merge invariants for concurrent block edits.
+          </p>
+        </div>
+        <span
+          data-design-text-token="label-sm"
+          class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums"
+          >Architecture · Edited 4h ago</span
+        >
+      </a>
+
+      <a
+        href="#q4-review"
+        data-component-id="card-interactive"
+        data-component-type="card"
+        data-component-variant="interactive"
+        class="h-full p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change flex flex-col justify-between gap-gutter-sm"
+      >
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <i
+                data-lucide="file-code-2"
+                class="w-4 h-4 text-light-primary shrink-0"
+                aria-hidden="true"
+              ></i>
+              <h3
+                data-design-text-token="title-md"
+                class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface"
+              >
+                Q4 Architecture Review
+              </h3>
+            </div>
+            <i
+              data-lucide="star"
+              class="w-3.5 h-3.5 text-light-primary fill-current shrink-0"
+              aria-hidden="true"
+            ></i>
+          </div>
+          <p
+            data-design-text-token="body-sm"
+            class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty"
+          >
+            End-of-quarter decisions, latency benchmarks, and open risks.
+          </p>
+        </div>
+        <span
+          data-design-text-token="label-sm"
+          class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums"
+          >Root · Edited 3d ago</span
+        >
+      </a>
+    </div>
+  </section>
+
+  <!-- Recently Opened & Recently Edited -->
+  <section aria-label="Recent pages" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl">
+    <!-- Recently Opened -->
+    <div class="flex flex-col gap-gutter-sm">
+      <h2
+        data-design-text-token="title-md"
+        class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface"
+      >
+        Recently opened
+      </h2>
+      <div
+        class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant divide-y divide-light-outline-variant dark:divide-dark-outline-variant"
+      >
+        <a
+          href="#sync-architecture"
+          class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change"
+        >
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <i
+              data-lucide="file-text"
+              class="w-4 h-4 text-light-primary shrink-0"
+              aria-hidden="true"
+            ></i>
+            <div class="flex flex-col min-w-0">
+              <span
+                data-design-text-token="label-lg"
+                class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
+                >Sync Architecture</span
+              >
+              <span
+                data-design-text-token="label-sm"
+                class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                >Architecture</span
+              >
+            </div>
+          </div>
+          <span
+            data-design-text-token="label-sm"
+            class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0"
+            >Just now</span
+          >
+        </a>
+        <a
+          href="#offline-queue"
+          class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change"
+        >
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <i
+              data-lucide="file-text"
+              class="w-4 h-4 text-light-on-surface-variant shrink-0"
+              aria-hidden="true"
+            ></i>
+            <div class="flex flex-col min-w-0">
+              <span
+                data-design-text-token="label-lg"
+                class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
+                >Offline Queue Spec</span
+              >
+              <span
+                data-design-text-token="label-sm"
+                class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                >Architecture</span
+              >
+            </div>
+          </div>
+          <span
+            data-design-text-token="label-sm"
+            class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0"
+            >45m ago</span
+          >
+        </a>
+        <a
+          href="#editor-modes"
+          class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change"
+        >
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <i
+              data-lucide="file-text"
+              class="w-4 h-4 text-light-on-surface-variant shrink-0"
+              aria-hidden="true"
+            ></i>
+            <div class="flex flex-col min-w-0">
+              <span
+                data-design-text-token="label-lg"
+                class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
+                >Editor Modes &amp; Shortcuts</span
+              >
+              <span
+                data-design-text-token="label-sm"
+                class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                >Product Specs</span
+              >
+            </div>
+          </div>
+          <span
+            data-design-text-token="label-sm"
+            class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0"
+            >Yesterday</span
+          >
+        </a>
+      </div>
+    </div>
+
+    <!-- Recently Edited -->
+    <div class="flex flex-col gap-gutter-sm">
+      <h2
+        data-design-text-token="title-md"
+        class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface"
+      >
+        Recently edited
+      </h2>
+      <div
+        class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant divide-y divide-light-outline-variant dark:divide-dark-outline-variant"
+      >
+        <a
+          href="#sync-architecture"
+          class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change"
+        >
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span
+              class="w-6 h-6 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-label text-label-sm shrink-0"
+              >MC</span
+            >
+            <div class="flex flex-col min-w-0">
+              <span
+                data-design-text-token="label-lg"
+                class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
+                >Sync Architecture</span
+              >
+              <span
+                data-design-text-token="label-sm"
+                class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                >Edited by Marcus Chen</span
+              >
+            </div>
+          </div>
+          <span
+            data-design-text-token="label-sm"
+            class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0"
+            >2m ago</span
+          >
+        </a>
+        <a
+          href="#crdt-rules"
+          class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change"
+        >
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span
+              class="w-6 h-6 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-sm shrink-0"
+              >EV</span
+            >
+            <div class="flex flex-col min-w-0">
+              <span
+                data-design-text-token="label-lg"
+                class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
+                >CRDT Merge Rules</span
+              >
+              <span
+                data-design-text-token="label-sm"
+                class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                >Edited by Elena Vance</span
+              >
+            </div>
+          </div>
+          <span
+            data-design-text-token="label-sm"
+            class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0"
+            >4h ago</span
+          >
+        </a>
+        <a
+          href="#mobile-client"
+          class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change"
+        >
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span
+              class="w-6 h-6 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-label text-label-sm shrink-0"
+              >MC</span
+            >
+            <div class="flex flex-col min-w-0">
+              <span
+                data-design-text-token="label-lg"
+                class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
+                >Mobile Sync Client</span
+              >
+              <span
+                data-design-text-token="label-sm"
+                class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                >Edited by Marcus Chen</span
+              >
+            </div>
+          </div>
+          <span
+            data-design-text-token="label-sm"
+            class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0"
+            >Dec 5</span
+          >
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Access to Templates -->
+  <section aria-labelledby="templates-heading" class="flex flex-col gap-gutter-md">
+    <div class="flex items-center justify-between">
+      <h2
+        id="templates-heading"
+        data-design-text-token="title-md"
+        class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface"
+      >
+        Start from a template
+      </h2>
+      <a
+        href="#templates"
+        data-design-text-token="label-md"
+        class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline"
+        >Browse gallery</a
+      >
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 items-stretch gap-gutter-md">
+      <button
+        type="button"
+        class="h-full p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary text-left transition-colors duration-state-change flex flex-col gap-gutter-xs"
+      >
+        <i
+          data-lucide="file-code-2"
+          class="w-4 h-4 text-light-primary shrink-0"
+          aria-hidden="true"
+        ></i>
+        <span
+          data-design-text-token="title-sm"
+          class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"
+          >Technical RFC</span
+        >
+        <span
+          data-design-text-token="body-sm"
+          class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >Context, options, and decision log.</span
+        >
+      </button>
+
+      <button
+        type="button"
+        class="h-full p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary text-left transition-colors duration-state-change flex flex-col gap-gutter-xs"
+      >
+        <i
+          data-lucide="calendar"
+          class="w-4 h-4 text-light-primary shrink-0"
+          aria-hidden="true"
+        ></i>
+        <span
+          data-design-text-token="title-sm"
+          class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"
+          >Meeting Notes</span
+        >
+        <span
+          data-design-text-token="body-sm"
+          class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >Agenda, decisions, and action items.</span
+        >
+      </button>
+
+      <button
+        type="button"
+        class="h-full p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary text-left transition-colors duration-state-change flex flex-col gap-gutter-xs"
+      >
+        <i
+          data-lucide="book-marked"
+          class="w-4 h-4 text-light-primary shrink-0"
+          aria-hidden="true"
+        ></i>
+        <span
+          data-design-text-token="title-sm"
+          class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"
+          >Research Note</span
+        >
+        <span
+          data-design-text-token="body-sm"
+          class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >Sources, synthesis, and open questions.</span
+        >
+      </button>
+
+      <button
+        type="button"
+        class="h-full p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary text-left transition-colors duration-state-change flex flex-col gap-gutter-xs"
+      >
+        <i
+          data-lucide="notebook-pen"
+          class="w-4 h-4 text-light-primary shrink-0"
+          aria-hidden="true"
+        ></i>
+        <span
+          data-design-text-token="title-sm"
+          class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"
+          >Daily Journal</span
+        >
+        <span
+          data-design-text-token="body-sm"
+          class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >Focus priorities and end-of-day notes.</span
+        >
+      </button>
+    </div>
+  </section>
+
+  <!-- Recent Activity & Shared Workspace Members -->
+  <section aria-label="Collaboration" class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-xl">
+    <!-- Recent Activity (2 cols) -->
+    <div class="lg:col-span-2 flex flex-col gap-gutter-sm">
+      <h2
+        data-design-text-token="title-md"
+        class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface"
+      >
+        Recent activity
+      </h2>
+      <div
+        class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md"
+      >
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div class="flex items-start gap-gutter-sm">
+            <span
+              class="w-6 h-6 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-label text-label-sm shrink-0 mt-0.5"
+              >MC</span
+            >
+            <div class="flex flex-col">
+              <p
+                data-design-text-token="body-sm"
+                class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface"
+              >
+                Marcus Chen updated
+                <a
+                  href="#sync-architecture"
+                  class="text-light-primary dark:text-dark-primary font-label hover:underline"
+                  >Sync Architecture</a
+                >
+              </p>
+              <span
+                data-design-text-token="label-sm"
+                class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                >Added Sync States table and HLC snippet</span
+              >
+            </div>
+          </div>
+          <span
+            data-design-text-token="label-sm"
+            class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0"
+            >2m ago</span
+          >
+        </div>
+
+        <div
+          class="flex items-start justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant"
+        >
+          <div class="flex items-start gap-gutter-sm">
+            <span
+              class="w-6 h-6 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-sm shrink-0 mt-0.5"
+              >EV</span
+            >
+            <div class="flex flex-col">
+              <p
+                data-design-text-token="body-sm"
+                class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface"
+              >
+                Elena Vance linked
+                <a
+                  href="#crdt-rules"
+                  class="text-light-primary dark:text-dark-primary font-label hover:underline"
+                  >CRDT Merge Rules</a
+                >
+              </p>
+              <span
+                data-design-text-token="label-sm"
+                class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                >Connected from Offline Queue Spec</span
+              >
+            </div>
+          </div>
+          <span
+            data-design-text-token="label-sm"
+            class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0"
+            >4h ago</span
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- Shared Workspace Members & Empty State Hint (1 col) -->
+    <div class="flex flex-col gap-gutter-sm">
+      <h2
+        data-design-text-token="title-md"
+        class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface"
+      >
+        Workspace members
+      </h2>
+      <div
+        class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md"
+      >
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span
+              class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-sm shrink-0"
+              >EV</span
+            >
+            <div class="flex flex-col">
+              <span
+                data-design-text-token="label-lg"
+                class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
+                >Elena Vance</span
+              >
+              <span
+                data-design-text-token="label-sm"
+                class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                >elena@noto.app</span
+              >
+            </div>
+          </div>
+          <span
+            data-design-text-token="label-sm"
+            class="px-gutter-sm py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container-high font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >Owner</span
+          >
+        </div>
+
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span
+              class="w-7 h-7 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-label text-label-sm shrink-0"
+              >MC</span
+            >
+            <div class="flex flex-col">
+              <span
+                data-design-text-token="label-lg"
+                class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
+                >Marcus Chen</span
+              >
+              <span
+                data-design-text-token="label-sm"
+                class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                >marcus@noto.app</span
+              >
+            </div>
+          </div>
+          <span
+            data-design-text-token="label-sm"
+            class="px-gutter-sm py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container-high font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >Can edit</span
+          >
+        </div>
+
+        <div
+          class="pt-gutter-sm border-t border-dashed border-light-outline-variant dark:border-dark-outline-variant"
+        >
+          <p
+            data-design-text-token="body-sm"
+            class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >
+            Pinned quick notes: none yet. Capture a thought above to pin it here.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

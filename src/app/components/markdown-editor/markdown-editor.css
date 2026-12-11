@@ -1,0 +1,19 @@
+.md-editor__source {
+  min-height: 60vh;
+
+  .cm-editor {
+    min-height: 60vh;
+    height: 100%;
+  }
+
+  .cm-scroller {
+    overflow: auto;
+  }
+}
+
+.md-editor__preview > div {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  min-height: 60vh;
+}

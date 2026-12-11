@@ -1,0 +1,463 @@
+<div
+  class="w-full max-w-6xl mx-auto px-gutter-lg sm:px-gutter-xl py-section flex flex-col gap-gutter-xl"
+>
+  <!-- Title and actions -->
+  <div class="flex flex-col gap-gutter-lg">
+    <div class="flex flex-wrap items-baseline justify-between gap-gutter-md">
+      <div class="flex flex-wrap items-center gap-gutter-md">
+        <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
+          All Pages
+        </h1>
+        <span
+          class="font-label text-label-md tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant"
+        >
+          {{ folderCount() }} {{ folderCount() === 1 ? 'folder' : 'folders' }} · {{ pageCount() }}
+          {{ pageCount() === 1 ? 'page' : 'pages' }}
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low dark:border-dark-outline-variant dark:bg-dark-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container-high"
+            (click)="newFolder(view() === 'grid' ? gridFolder() : null)"
+          >
+            <ng-icon
+              name="lucideFolderPlus"
+              size="16"
+              class="text-light-on-surface-variant dark:text-dark-on-surface-variant"
+              aria-hidden="true"
+            />
+            New folder
+          </button>
+          <button
+            type="button"
+            class="inline-flex items-center gap-gutter-sm rounded bg-light-primary px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container dark:bg-dark-primary dark:text-dark-on-primary"
+            [disabled]="actions.busy()"
+            (click)="actions.newPage(view() === 'grid' ? gridFolder() : null)"
+          >
+            <ng-icon name="lucidePlus" size="16" aria-hidden="true" />
+            New page
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="relative flex min-w-56 max-w-sm flex-1 items-center text-light-outline">
+        <ng-icon
+          name="lucideSearch"
+          size="16"
+          class="pointer-events-none absolute left-3 text-light-outline"
+          color="currentColor"
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          aria-label="Filter pages and folders"
+          placeholder="Filter by title..."
+          [class]="fieldClass"
+          class="w-full rounded border bg-light-surface-container-lowest py-1.5 pl-9 pr-gutter-md font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:outline-none focus:ring-2 dark:bg-dark-surface-container dark:text-dark-on-surface"
+          [value]="filter()"
+          (input)="filter.set($any($event.target).value)"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <label class="inline-flex items-center gap-1.5">
+          <span
+            class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >Sort:</span
+          >
+          <hlm-select [itemToString]="itemToString" [(value)]="sort">
+            <hlm-select-trigger
+              class="w-56 rounded border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary dark:border-dark-outline-variant dark:bg-dark-surface-container dark:text-dark-on-surface dark:focus:ring-dark-primary"
+            >
+              <hlm-select-value placeholder="Select a fruit" />
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              <hlm-select-group>
+                @for (item of items; track item.value) {
+                  <hlm-select-item [value]="item.value">{{ item.label }}</hlm-select-item>
+                }
+              </hlm-select-group>
+            </hlm-select-content>
+          </hlm-select>
+        </label>
+
+        <div
+          role="group"
+          aria-label="View mode"
+          class="inline-flex items-center gap-gutter-xs rounded border border-light-outline-variant bg-light-surface-container p-gutter-xs dark:border-dark-outline-variant dark:bg-dark-surface-container"
+        >
+          <button
+            type="button"
+            aria-label="List view"
+            [attr.aria-pressed]="view() === 'list'"
+            [ngClass]="view() === 'list' ? segActive : segIdle"
+            class="inline-flex items-center gap-1 rounded-sm border px-gutter-sm py-1 font-label text-label-md transition-colors duration-state-change"
+            (click)="view.set('list')"
+          >
+            <ng-icon name="lucideList" size="14" aria-hidden="true" /> List
+          </button>
+          <button
+            type="button"
+            aria-label="Grid view"
+            [attr.aria-pressed]="view() === 'grid'"
+            [ngClass]="view() === 'grid' ? segActive : segIdle"
+            class="inline-flex items-center gap-1 rounded-sm border px-gutter-sm py-1 font-label text-label-md transition-colors duration-state-change"
+            (click)="view.set('grid')"
+          >
+            <ng-icon name="lucideLayoutGrid" size="14" aria-hidden="true" /> Grid
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="font-body text-body-sm text-light-error dark:text-dark-error" role="alert">
+      {{ error() }}
+    </p>
+  }
+
+  @if (loading()) {
+    <p
+      class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+    >
+      Loading...
+    </p>
+  } @else if (rows().length === 0) {
+    <div
+      class="rounded-lg border border-dashed border-light-outline-variant p-gutter-xl text-center dark:border-dark-outline-variant"
+    >
+      <p
+        class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+      >
+        Nothing here yet. Create a page or a folder to get started.
+      </p>
+    </div>
+  } @else if (view() === 'list') {
+    <!-- LIST VIEW: folders and nested pages -->
+    <section
+      aria-label="Pages list"
+      class="overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface-container-lowest dark:border-dark-outline-variant dark:bg-dark-surface-container"
+    >
+      <div
+        class="hidden grid-cols-12 gap-gutter-md border-b border-light-outline-variant bg-light-surface-container-low px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-surface-variant dark:border-dark-outline-variant dark:bg-dark-surface-container-high dark:text-dark-on-surface-variant sm:grid"
+      >
+        <div class="col-span-6">Name</div>
+        <div class="col-span-2">Author</div>
+        <div class="col-span-3">Last modified</div>
+        <div class="col-span-1 text-right">Actions</div>
+      </div>
+
+      @if (listRows().length === 0) {
+        <p
+          class="px-gutter-lg py-gutter-xl text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+        >
+          No pages match “{{ filter() }}”.
+        </p>
+      }
+
+      <div class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+        @for (item of listRows(); track item.row.id) {
+          @let r = item.row;
+          <div
+            class="grid grid-cols-1 items-center gap-gutter-sm py-gutter-md pr-gutter-lg transition-colors duration-state-change hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high sm:grid-cols-12 sm:gap-gutter-md"
+            [style.padding-left.rem]="1.5 + item.depth * 1.75"
+          >
+            <!-- Name -->
+            <div class="flex min-w-0 items-center gap-gutter-sm sm:col-span-6">
+              @if (r.kind === 'folder') {
+                <button
+                  type="button"
+                  class="flex min-w-0 items-center gap-gutter-sm text-left text-light-primary dark:text-dark-primary"
+                  [attr.aria-expanded]="isExpanded(r.id)"
+                  [attr.aria-label]="(isExpanded(r.id) ? 'Collapse ' : 'Expand ') + r.title"
+                  (click)="toggle(r.id)"
+                >
+                  <ng-icon
+                    [name]="isExpanded(r.id) ? 'lucideChevronDown' : 'lucideChevronRight'"
+                    size="16"
+                    class="shrink-0 text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                    aria-hidden="true"
+                  />
+                  <ng-icon
+                    name="lucideFolder"
+                    size="16"
+                    class="shrink-0 text-light-primary dark:text-dark-primary"
+                    color="currentColor"
+                    aria-hidden="true"
+                  />
+                </button>
+              } @else {
+                <ng-icon
+                  name="lucideFileText"
+                  size="16"
+                  class="shrink-0 text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                  [class.ml-6]="!isFiltering()"
+                  aria-hidden="true"
+                />
+              }
+
+              @if (renamingId() === r.id) {
+                <input
+                  #renameInput
+                  type="text"
+                  aria-label="Rename"
+                  class="min-w-0 flex-1 rounded border border-light-primary bg-light-surface-container-lowest px-gutter-sm py-0.5 font-label text-label-lg text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary dark:border-dark-primary dark:bg-dark-surface-container dark:text-dark-on-surface dark:focus:ring-dark-primary"
+                  [value]="renameValue()"
+                  (input)="renameValue.set($any($event.target).value)"
+                  (keydown.enter)="commitRename()"
+                  (keydown.escape)="cancelRename()"
+                  (blur)="commitRename()"
+                />
+              } @else if (r.kind === 'folder') {
+                <button
+                  type="button"
+                  class="truncate text-left font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"
+                  (click)="toggle(r.id)"
+                >
+                  {{ r.title }}
+                </button>
+                <span
+                  class="rounded-sm bg-light-surface-container-high px-1.5 py-0.5 font-label text-label-sm tabular-nums text-light-on-surface-variant dark:bg-dark-surface-container-highest dark:text-dark-on-surface-variant"
+                  >{{ item.childCount }}</span
+                >
+              } @else {
+                <a
+                  [routerLink]="['/pages', r.id]"
+                  class="truncate font-label text-label-lg text-light-on-surface hover:text-light-primary dark:text-dark-on-surface dark:hover:text-dark-primary"
+                  >{{ r.title }}</a
+                >
+              }
+
+              @if (item.path) {
+                <span
+                  class="hidden truncate font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant md:inline"
+                  >in {{ item.path }}</span
+                >
+              }
+            </div>
+
+            <!-- Author -->
+            <div class="flex items-center gap-gutter-xs sm:col-span-2">
+              <span
+                class="flex size-5 items-center justify-center rounded-full font-label text-label-sm cursor-help"
+                [hlmTooltip]="r.authorName"
+                [ngClass]="
+                  r.author_id === myId()
+                    ? 'bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary'
+                    : 'bg-light-secondary text-light-on-secondary dark:bg-dark-secondary-container dark:text-dark-on-secondary-container'
+                "
+                aria-hidden="true"
+                >{{ initials(r.authorName) }}</span
+              >
+            </div>
+
+            <!-- Modified -->
+            <div class="sm:col-span-3">
+              <span
+                class="font-body text-body-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant"
+              >
+                {{ r.updated_at | date: 'MMM d' }} · {{ ago(r.updated_at) }}
+              </span>
+            </div>
+
+            <!-- Actions -->
+            <div class="relative flex justify-end gap-1 sm:col-span-1">
+              @if (r.kind === 'folder' && canEdit(r)) {
+                <button
+                  type="button"
+                  [attr.aria-label]="'Create page in ' + r.title"
+                  title="New page in this folder"
+                  class="inline-flex size-7 items-center justify-center rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container dark:hover:text-dark-on-surface"
+                  (click)="actions.newPage(r.id)"
+                >
+                  <ng-icon name="lucidePlus" size="14" />
+                </button>
+              }
+              <button
+                type="button"
+                aria-haspopup="menu"
+                [attr.aria-label]="'More actions for ' + r.title"
+                class="inline-flex size-7 items-center justify-center rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container dark:hover:text-dark-on-surface"
+                [hlmDropdownMenuTrigger]="menu"
+                [hlmDropdownMenuTriggerData]="{ $implicit: r }"
+                align="end"
+              >
+                <ng-icon name="lucideEllipsis" size="14" />
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  } @else {
+    <!-- GRID VIEW: one folder level at a time -->
+    <section aria-label="Pages grid">
+      @if (gridFolder() && !isFiltering()) {
+        <button
+          type="button"
+          class="mb-gutter-lg inline-flex items-center gap-1.5 font-label text-label-lg text-light-primary hover:underline dark:text-dark-primary"
+          (click)="gridUp()"
+        >
+          <ng-icon name="lucideArrowLeft" size="14" aria-hidden="true" />
+          {{ gridParentLabel() }}
+        </button>
+      }
+
+      @if (gridRows().length === 0) {
+        <p
+          class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+        >
+          {{ isFiltering() ? 'No pages match “' + filter() + '”.' : 'This folder is empty.' }}
+        </p>
+      }
+
+      <div class="grid gap-gutter-lg sm:grid-cols-2 lg:grid-cols-3">
+        @for (item of gridRows(); track item.row.id) {
+          @let r = item.row;
+          <div
+            class="relative flex flex-col gap-gutter-sm rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg transition-colors duration-state-change hover:border-light-primary dark:border-dark-outline-variant dark:bg-dark-surface-container dark:hover:border-dark-primary"
+          >
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <ng-icon
+                [name]="r.kind === 'folder' ? 'lucideFolder' : 'lucideFileText'"
+                size="20"
+                [ngClass]="
+                  r.kind === 'folder'
+                    ? 'text-light-primary dark:text-dark-primary'
+                    : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                "
+                aria-hidden="true"
+              />
+              <button
+                type="button"
+                aria-haspopup="menu"
+                [attr.aria-label]="'More actions for ' + r.title"
+                class="inline-flex size-7 items-center justify-center rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container dark:hover:text-dark-on-surface"
+                [hlmDropdownMenuTrigger]="menu"
+                [hlmDropdownMenuTriggerData]="{ $implicit: r }"
+                align="end"
+              >
+                <ng-icon name="lucideEllipsis" size="14" />
+              </button>
+            </div>
+
+            @if (renamingId() === r.id) {
+              <input
+                #renameInput
+                type="text"
+                aria-label="Rename"
+                class="rounded border border-light-primary bg-light-surface-container-lowest px-gutter-sm py-0.5 font-title text-title-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary dark:border-dark-primary dark:bg-dark-surface-container dark:text-dark-on-surface dark:focus:ring-dark-primary"
+                [value]="renameValue()"
+                (input)="renameValue.set($any($event.target).value)"
+                (keydown.enter)="commitRename()"
+                (keydown.escape)="cancelRename()"
+                (blur)="commitRename()"
+              />
+            } @else if (r.kind === 'folder') {
+              <button
+                type="button"
+                class="text-left font-title text-title-md text-light-on-surface after:absolute after:inset-0 dark:text-dark-on-surface"
+                (click)="openFolder(r.id)"
+              >
+                {{ r.title }}
+              </button>
+            } @else {
+              <a
+                [routerLink]="['/pages', r.id]"
+                class="font-title text-title-md text-light-on-surface after:absolute after:inset-0 dark:text-dark-on-surface"
+                >{{ r.title }}</a
+              >
+            }
+
+            <p
+              class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >
+              @if (r.kind === 'folder') {
+                {{ item.childCount }} {{ item.childCount === 1 ? 'item' : 'items' }} ·
+              }
+              {{ r.authorName }} · {{ ago(r.updated_at) }}
+            </p>
+          </div>
+        }
+      </div>
+    </section>
+  }
+</div>
+
+<!-- Row menu, shared by list and grid -->
+<ng-template #menu let-r>
+  <hlm-dropdown-menu class="rounded-sm">
+    @if (canEdit(r)) {
+      <hlm-dropdown-menu-group>
+        <button hlmDropdownMenuItem (click)="startRename(r)" class="w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-left font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
+          Rename
+        </button>
+        <button hlmDropdownMenuItem (click)="openMove(r)" class="w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-left font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
+          Move to...
+        </button>
+      </hlm-dropdown-menu-group>
+    }
+    @if (isOwner(r)) {
+      <hlm-dropdown-menu-separator />
+      <hlm-dropdown-menu-group>
+        <button hlmDropdownMenuItem variant="destructive" (click)="remove(r)" class="w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-left font-label text-label-md text-light-error hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
+          Delete
+        </button>
+      </hlm-dropdown-menu-group>
+    }
+    @if (!canEdit(r) && !isOwner(r)) {
+      <p
+        class="px-gutter-md py-1.5 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+      >
+        Read only
+      </p>
+    }
+  </hlm-dropdown-menu>
+</ng-template>
+
+<!-- Move dialog -->
+<dialog
+  #moveDialog
+  aria-labelledby="move-title"
+  class="m-auto w-full max-w-sm rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-0 text-light-on-surface shadow-lg backdrop:bg-black/40 dark:border-dark-outline-variant dark:bg-dark-surface-container-high dark:text-dark-on-surface"
+  (close)="moveTarget.set(null)"
+>
+  <div class="flex flex-col gap-gutter-md p-gutter-xl">
+    <h2 id="move-title" class="font-headline text-headline-sm">Move “{{ moveTarget()?.title }}”</h2>
+    <label class="grid gap-1">
+      <span class="font-label text-label-lg">Destination</span>
+      <select
+        class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary dark:border-dark-outline-variant dark:bg-dark-surface-container dark:focus:ring-dark-primary"
+        (change)="moveDestination.set($any($event.target).value || null)"
+      >
+        @for (o of folderOptions(); track o.id) {
+          <option [value]="o.id ?? ''" [selected]="o.id === moveDestination()">
+            {{ o.label }}
+          </option>
+        }
+      </select>
+    </label>
+    <div class="flex justify-end gap-gutter-sm">
+      <button
+        type="button"
+        class="rounded border border-light-outline-variant px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-surface-container dark:border-dark-outline-variant dark:hover:bg-dark-surface-container"
+        (click)="closeMove()"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="rounded bg-light-primary px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary"
+        (click)="confirmMove()"
+      >
+        Move
+      </button>
+    </div>
+  </div>
+</dialog>

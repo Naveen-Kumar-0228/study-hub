@@ -1,0 +1,66 @@
+<dialog
+  #dlg
+  aria-labelledby="link-dialog-title"
+  class="m-auto w-full max-w-md rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-0 text-light-on-surface shadow-lg backdrop:bg-black/40 dark:border-dark-outline-variant dark:bg-dark-surface-container-high dark:text-dark-on-surface"
+  (close)="closed.emit()"
+>
+  <div class="flex flex-col gap-gutter-md p-gutter-xl">
+    <h2 id="link-dialog-title" class="font-headline text-headline-sm">Insert link</h2>
+
+    <div class="grid gap-1">
+      <label for="link-text" class="font-label text-label-lg">Text</label>
+      <input
+        id="link-text"
+        type="text"
+        class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary dark:border-dark-outline-variant dark:bg-dark-surface-container dark:focus:border-dark-primary dark:focus:ring-dark-primary"
+        [value]="text()"
+        (input)="text.set($any($event.target).value)"
+        (keydown.enter)="submit()"
+      />
+    </div>
+
+    <div class="grid gap-1">
+      <label for="link-url" class="font-label text-label-lg">Link</label>
+      <input
+        id="link-url"
+        type="url"
+        inputmode="url"
+        autocapitalize="off"
+        placeholder="https://example.com"
+        class="w-full rounded border bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus:ring-2 dark:bg-dark-surface-container"
+        [class]="error() ? fieldBad : fieldOk"
+        [attr.aria-invalid]="error() !== null"
+        [attr.aria-describedby]="error() ? 'link-url-error' : null"
+        [value]="url()"
+        (input)="url.set($any($event.target).value)"
+        (keydown.enter)="submit()"
+      />
+      @if (error()) {
+        <p
+          id="link-url-error"
+          role="alert"
+          class="font-label text-label-md text-light-error dark:text-dark-error"
+        >
+          {{ error() }}
+        </p>
+      }
+    </div>
+
+    <div class="flex justify-end gap-gutter-sm">
+      <button
+        type="button"
+        class="rounded border border-light-outline-variant px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-surface-container dark:border-dark-outline-variant dark:hover:bg-dark-surface-container"
+        (click)="cancel()"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="rounded bg-light-primary px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-primary hover:bg-light-primary-container dark:bg-dark-primary dark:text-dark-on-primary"
+        (click)="submit()"
+      >
+        Insert
+      </button>
+    </div>
+  </div>
+</dialog>

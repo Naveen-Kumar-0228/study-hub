@@ -1,0 +1,197 @@
+/* Noto markdown preview — styles the HTML that `marked` outputs.
+   Wrap the rendered HTML in an element with class="md".
+   Dark mode: add class="dark" on <html> (or any ancestor). */
+
+.markdown {
+  --md-text: #252536;
+  --md-muted: #5e5e6e;
+  --md-border: #e8e8ed;
+  --md-surface: #f8f8fa;
+  --md-primary: #4531c5;
+  --md-primary-soft: #efedff;
+  --md-code-bg: #1e1e24;
+  --md-code-text: #e4e4ea;
+  --md-inline-code-bg: #f2f2f6;
+  --md-mark: #fff1a8;
+
+  color: var(--md-text);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.dark .markdown {
+  --md-text: #e4e4ea;
+  --md-muted: #a1a1b0;
+  --md-border: #2e2e38;
+  --md-surface: #1a1a1f;
+  --md-primary: #a79bff;
+  --md-primary-soft: #26234a;
+  --md-code-bg: #0e0e11;
+  --md-code-text: #e4e4ea;
+  --md-inline-code-bg: #26262e;
+  --md-mark: #5c4b00;
+}
+
+/* Spacing rhythm: first/last child have no outer margin */
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+
+/* Headings */
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.3;
+  font-weight: 600;
+  margin: 2em 0 0.5em;
+  scroll-margin-top: 80px;
+}
+.markdown h1 { font-size: 2.25rem; letter-spacing: -0.02em; font-weight: 700; margin-top: 0; }
+.markdown h2 { font-size: 1.5rem; padding-bottom: 0.3em; border-bottom: 1px solid var(--md-border); }
+.markdown h3 { font-size: 1.25rem; }
+.markdown h4 { font-size: 1.0625rem; }
+.markdown h5, .markdown h6 { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--md-muted); }
+
+/* Text */
+.markdown p { margin: 0 0 1em; }
+.markdown strong { font-weight: 600; }
+.markdown del { color: var(--md-muted); }
+.markdown mark { background: var(--md-mark); color: inherit; border-radius: 3px; padding: 0 2px; }
+.markdown small { color: var(--md-muted); }
+
+/* Links (underlined so they don't rely on color alone) */
+.markdown a {
+  color: var(--md-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.markdown a:hover { text-decoration-thickness: 2px; }
+.markdown a:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; border-radius: 2px; }
+/* Custom [[wikilink]] extension: render as <a class="wikilink"> */
+.markdown a.wikilink {
+  background: var(--md-primary-soft);
+  border-radius: 4px;
+  padding: 0 4px;
+  text-decoration-style: dotted;
+}
+
+/* Lists */
+.markdown ul { list-style-type: disc; }
+.markdown ol { list-style-type: decimal; }
+.markdown ul, .markdown ol { margin: 0 0 1em; padding-left: 1.5em; }
+.markdown li { margin: 0.25em 0; }
+.markdown li > p { margin-bottom: 0.5em; }
+.markdown li > ul, .markdown li > ol { margin: 0.25em 0 0; }
+.markdown li::marker { color: var(--md-muted); }
+
+/* Task lists: marked outputs <li><span class="task-box" data-checked="true">☑</span> text */
+.markdown ul:has(> li > .task-box, > li > p > .task-box) { list-style: none; }
+.markdown li:has(> .task-box, > p > .task-box) { list-style: none; margin-left: -1.5em; }
+.markdown .task-box { margin-right: 0.4em; color: var(--md-primary); font-size: 1.1em; }
+.markdown li:has(> .task-box[data-checked='true']) { color: var(--md-muted); }
+
+/* Blockquote */
+.markdown blockquote {
+  margin: 1.25em 0;
+  padding: 0.25em 1em;
+  border-left: 3px solid var(--md-border);
+  color: var(--md-muted);
+}
+.markdown blockquote > :last-child { margin-bottom: 0; }
+
+/* Callouts: `> [!NOTE]` via the marked-alert extension */
+.markdown .markdown-alert {
+  margin: 1.25em 0;
+  padding: 0.75em 1em;
+  border: 1px solid var(--md-border);
+  border-left: 4px solid var(--md-primary);
+  border-radius: 8px;
+  background: var(--md-primary-soft);
+  color: var(--md-text);
+}
+.markdown .markdown-alert > :last-child { margin-bottom: 0; }
+.markdown .markdown-alert-title { display: flex; align-items: center; gap: 0.5em; margin: 0 0 0.25em; font-weight: 600; color: var(--md-primary); }
+.markdown .markdown-alert-title svg { fill: currentColor; }
+.markdown .markdown-alert-tip { border-left-color: #15803d; }
+.markdown .markdown-alert-tip .markdown-alert-title { color: #15803d; }
+.markdown .markdown-alert-warning { border-left-color: #b45309; }
+.markdown .markdown-alert-warning .markdown-alert-title { color: #b45309; }
+.markdown .markdown-alert-caution,
+.markdown .markdown-alert-important { border-left-color: #b91c1c; }
+.markdown .markdown-alert-caution .markdown-alert-title,
+.markdown .markdown-alert-important .markdown-alert-title { color: #b91c1c; }
+.dark .markdown .markdown-alert-tip .markdown-alert-title { color: #4ade80; }
+.dark .markdown .markdown-alert-warning .markdown-alert-title { color: #fbbf24; }
+.dark .markdown .markdown-alert-caution .markdown-alert-title,
+.dark .markdown .markdown-alert-important .markdown-alert-title { color: #f87171; }
+
+/* Code */
+.markdown code, .markdown kbd {
+  font-family: 'Fira Code', ui-monospace, monospace;
+  font-size: 0.875em;
+}
+.markdown :not(pre) > code {
+  background: var(--md-inline-code-bg);
+  border-radius: 4px;
+  padding: 0.15em 0.4em;
+}
+.markdown pre {
+  margin: 1.25em 0;
+  padding: 1em 1.25em;
+  background: var(--md-code-bg);
+  color: var(--md-code-text);
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.55;
+  tab-size: 2;
+}
+.markdown pre code { background: none; padding: 0; font-size: 0.8125rem; color: inherit; }
+.markdown kbd {
+  border: 1px solid var(--md-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0.1em 0.4em;
+  background: var(--md-surface);
+}
+
+/* Tables: wrap in <div class="table-scroll"> with a custom renderer for mobile scroll */
+.markdown table {
+  width: 100%;
+  margin: 1.25em 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--md-border);
+  border-radius: 8px;
+  overflow: clip;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.markdown th, .markdown td { padding: 0.6em 0.9em; text-align: left; border-bottom: 1px solid var(--md-border); }
+.markdown th { background: var(--md-surface); font-weight: 600; }
+.markdown tbody tr:last-child td { border-bottom: 0; }
+.markdown tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--md-surface) 60%, transparent); }
+.markdown th[align='center'], .markdown td[align='center'] { text-align: center; }
+.markdown th[align='right'], .markdown td[align='right'] { text-align: right; }
+.markdown .table-scroll { overflow-x: auto; margin: 1.25em 0; }
+.markdown .table-scroll > table { margin: 0; min-width: 480px; }
+
+/* Media, rules, details */
+.markdown img { max-width: 100%; height: auto; border-radius: 8px; }
+.markdown hr { border: 0; border-top: 1px solid var(--md-border); margin: 2em 0; }
+.markdown details {
+  margin: 1em 0;
+  padding: 0.5em 1em;
+  border: 1px solid var(--md-border);
+  border-radius: 8px;
+}
+.markdown summary { cursor: pointer; font-weight: 600; }
+.markdown details[open] > summary { margin-bottom: 0.5em; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .markdown a { transition: text-decoration-thickness 0.15s; }
+}
+
+@media print {
+  .markdown { max-width: none; color: #000; }
+  .markdown pre { background: #f4f4f6; color: #000; border: 1px solid #ddd; white-space: pre-wrap; }
+}
