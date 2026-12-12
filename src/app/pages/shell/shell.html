@@ -1,0 +1,13 @@
+<div
+  class="flex min-h-screen bg-light-surface font-body text-light-on-background dark:bg-dark-surface dark:text-dark-on-background"
+>
+  <app-sidebar />
+
+  <main class="flex-1 min-w-0 flex flex-col bg-light-surface dark:bg-dark-surface">
+    <app-header />
+
+    <div>
+      <router-outlet />
+    </div>
+  </main>
+</div>

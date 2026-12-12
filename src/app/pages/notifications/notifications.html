@@ -1,0 +1,73 @@
+<div class="mx-auto max-w-2xl">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h1 class="text-2xl font-semibold">Notifications</h1>
+    <button
+      hlmBtn
+      variant="outline"
+      size="sm"
+      type="button"
+      [disabled]="svc.unreadCount() === 0"
+      (click)="svc.markAllRead()"
+    >
+      Mark all as read
+    </button>
+  </div>
+
+  <div class="mt-4 flex gap-1" role="group" aria-label="Filter">
+    <button
+      hlmBtn
+      size="sm"
+      type="button"
+      [variant]="onlyUnread() ? 'outline' : 'default'"
+      (click)="onlyUnread.set(false)"
+    >
+      All
+    </button>
+    <button
+      hlmBtn
+      size="sm"
+      type="button"
+      [variant]="onlyUnread() ? 'default' : 'outline'"
+      (click)="onlyUnread.set(true)"
+    >
+      Unread ({{ svc.unreadCount() }})
+    </button>
+  </div>
+
+  @if (visible().length === 0) {
+    <div class="mt-4 rounded-lg border border-dashed border-border p-8 text-center">
+      <p class="text-sm text-muted-foreground">
+        {{
+          onlyUnread()
+            ? 'You are all caught up.'
+            : 'Nothing yet. You will see it here when someone edits your notes.'
+        }}
+      </p>
+    </div>
+  } @else {
+    <ul class="mt-4 grid gap-2">
+      @for (n of visible(); track n.id) {
+        <li>
+          <a
+            class="flex items-start gap-3 rounded-lg border border-border bg-card p-4 text-card-foreground hover:bg-accent"
+            [routerLink]="['/pages', n.note_id, 'history']"
+            [queryParams]="{ rev: n.revision_id }"
+            (click)="svc.markRead(n.id)"
+          >
+            <span
+              class="mt-1.5 size-2 shrink-0 rounded-full"
+              [class]="n.read ? 'bg-transparent' : 'bg-primary'"
+              [attr.aria-label]="n.read ? null : 'Unread'"
+            ></span>
+            <span class="min-w-0 text-sm">
+              <strong>{{ n.actorName }}</strong> edited “{{ n.noteTitle }}”
+              <span class="mt-1 block text-xs text-muted-foreground">{{
+                n.created_at | date: 'medium'
+              }}</span>
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</div>

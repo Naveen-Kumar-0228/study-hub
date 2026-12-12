@@ -1,0 +1,5 @@
+nav a.active {
+  ng-icon {
+    color: var(--primary);
+  }
+}

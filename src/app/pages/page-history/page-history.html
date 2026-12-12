@@ -1,0 +1,134 @@
+<div class="mx-auto max-w-6xl">
+  <a
+    class="font-body text-body-sm text-light-on-surface-variant hover:underline dark:text-dark-on-surface-variant"
+    [routerLink]="['/pages', id]"
+    >← Back to page</a
+  >
+  <h1 class="mt-gutter-sm font-headline text-headline-lg">History: {{ page()?.title }}</h1>
+
+  @if (error()) {
+    <p class="mt-gutter-md font-body text-body-sm text-light-error dark:text-dark-error">
+      {{ error() }}
+    </p>
+  }
+
+  @if (loading()) {
+    <p
+      class="mt-gutter-lg font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+    >
+      Loading...
+    </p>
+  } @else if (revisions().length === 0) {
+    <p
+      class="mt-gutter-lg font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+    >
+      No history yet.
+    </p>
+  } @else {
+    <div class="mt-gutter-lg grid gap-gutter-xl md:grid-cols-[16rem_1fr]">
+      <!-- Timeline -->
+      <ol class="grid content-start gap-gutter-xs">
+        @for (r of revisions(); track r.id; let i = $index) {
+          <li>
+            <button
+              type="button"
+              class="w-full rounded-md border px-gutter-md py-gutter-sm text-left"
+              [class]="r.id === selectedId() ? timelineActive : timelineIdle"
+              (click)="select(r.id)"
+            >
+              <span class="block font-label text-label-lg">
+                {{ r.editorName }}
+                @if (i === 0) {
+                  <span
+                    class="ml-1 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                    >(current)</span
+                  >
+                }
+              </span>
+              <span
+                class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                >{{ r.created_at | date: 'medium' }}</span
+              >
+            </button>
+          </li>
+        }
+      </ol>
+
+      <!-- Diff -->
+      @if (selected(); as sel) {
+        <section class="min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <p class="font-body text-body-sm">
+              <strong>{{ sel.editorName }}</strong>
+              · {{ sel.created_at | date: 'medium' }}
+              <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                · {{ previous() ? 'compared with the version before it' : 'first version' }}
+              </span>
+            </p>
+            @if (canRestore()) {
+              <button
+                type="button"
+                class="rounded border border-light-outline-variant px-gutter-md py-1.5 font-label text-label-lg hover:bg-light-surface-container disabled:opacity-50 dark:border-dark-outline-variant dark:hover:bg-dark-surface-container"
+                [disabled]="restoring()"
+                (click)="restore()"
+              >
+                {{ restoring() ? 'Restoring...' : 'Restore this version' }}
+              </button>
+            }
+          </div>
+
+          @if (titleChange(); as tc) {
+            <p
+              class="mt-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container p-gutter-sm font-body text-body-sm dark:border-dark-outline-variant dark:bg-dark-surface-container"
+            >
+              Title changed from “{{ tc.from }}” to “{{ tc.to }}”
+            </p>
+          }
+
+          <div
+            class="mt-gutter-md overflow-hidden rounded-md border border-light-outline-variant dark:border-dark-outline-variant"
+          >
+            @if (blocks().length === 0) {
+              <p
+                class="p-gutter-md font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+              >
+                No text changes.
+              </p>
+            }
+            @for (b of blocks(); track $index) {
+              @switch (b.kind) {
+                @case ('add') {
+                  <pre
+                    class="whitespace-pre-wrap break-words border-l-4 border-success bg-success/15 px-gutter-md py-1 font-mono text-mono-md"
+                  ><span class="sr-only">Added: </span>{{ b.text }}</pre>
+                }
+                @case ('del') {
+                  <pre
+                    class="whitespace-pre-wrap break-words border-l-4 border-light-error bg-light-error/15 px-gutter-md py-1 font-mono text-mono-md dark:border-dark-error dark:bg-dark-error/15"
+                  ><span class="sr-only">Removed: </span>{{ b.text }}</pre>
+                }
+                @case ('gap') {
+                  <p
+                    class="bg-light-surface-container px-gutter-md py-1 text-center font-label text-label-sm text-light-on-surface-variant dark:bg-dark-surface-container dark:text-dark-on-surface-variant"
+                  >
+                    … {{ b.text }} …
+                  </p>
+                }
+                @default {
+                  <pre
+                    class="whitespace-pre-wrap break-words px-gutter-md py-1 font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                    >{{ b.text }}</pre>
+                }
+              }
+            }
+          </div>
+          <p
+            class="mt-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >
+            Green was added, red was removed.
+          </p>
+        </section>
+      }
+    </div>
+  }
+</div>

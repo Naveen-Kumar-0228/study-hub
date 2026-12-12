@@ -1,0 +1,4 @@
+<hlm-avatar>
+  <img hlmAvatarImage [src]="src()" alt="@spartan-ui logo" [class]="sizeClass()" (error)="failed.set(true)" />
+  <span hlmAvatarFallback>{{ initials() }}</span>
+</hlm-avatar>

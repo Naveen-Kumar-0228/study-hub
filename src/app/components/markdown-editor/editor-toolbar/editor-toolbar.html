@@ -1,0 +1,27 @@
+<div
+  id="editor-toolbar"
+  role="toolbar"
+  aria-label="Markdown formatting"
+  class="flex flex-wrap items-center gap-gutter-xs px-gutter-lg py-1.5 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low"
+>
+  <app-heading-menu [label]="headingLabel()" (picked)="format.emit($event)" />
+
+  @for (group of groups; track $index) {
+    <span
+      class="w-px h-4 bg-light-outline-variant dark:bg-dark-outline-variant mx-1"
+      aria-hidden="true"
+    ></span>
+    @for (b of group; track b.action) {
+      <button
+        type="button"
+        [attr.aria-label]="b.label"
+        [attr.title]="b.label"
+        (mousedown)="$event.preventDefault()"
+        (click)="press(b)"
+        class="w-7 h-7 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface"
+      >
+        <ng-icon [name]="b.icon" size="14" aria-hidden="true" />
+      </button>
+    }
+  }
+</div>

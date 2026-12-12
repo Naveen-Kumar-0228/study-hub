@@ -1,0 +1,379 @@
+<div class="w-full max-w-5xl mx-auto px-gutter-lg sm:px-gutter-xl py-section flex flex-col gap-section">
+  <!-- Welcome and quick capture -->
+  <section aria-labelledby="welcome-heading" class="flex flex-col gap-gutter-lg">
+    <div class="flex flex-col gap-gutter-xs">
+      <h1
+        id="welcome-heading"
+        class="text-balance font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface"
+      >
+        {{ greeting() }}, {{ name() }}
+      </h1>
+      <p
+        class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+      >
+        {{ workspace.name() }} · Think clearly. Connect everything.
+      </p>
+    </div>
+
+    <div [class]="card + ' flex flex-col gap-gutter-md p-gutter-lg'">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <ng-icon
+            name="lucideZap"
+            size="16"
+            class="shrink-0 text-light-primary dark:text-dark-primary"
+            aria-hidden="true"
+          />
+          <label
+            for="quick-capture"
+            class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"
+            >Quick capture</label
+          >
+        </div>
+        <span
+          class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+        >
+          Markdown supported · <kbd class="font-mono text-mono-sm">{{ saveKeys }}</kbd> to save
+        </span>
+      </div>
+
+      <textarea
+        id="quick-capture"
+        rows="2"
+        placeholder="Jot down an idea or capture a meeting snippet..."
+        class="w-full resize-none rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface transition-colors duration-state-change placeholder:text-light-outline focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface dark:focus:border-dark-primary dark:focus:ring-dark-primary"
+        [value]="text()"
+        [disabled]="!workspace.canWrite()"
+        (input)="text.set($any($event.target).value)"
+        (keydown)="onCaptureKeydown($event)"
+      ></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <span
+          class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          role="status"
+        >
+          @if (error()) {
+            <span class="text-light-error dark:text-dark-error" role="alert">{{ error() }}</span>
+          } @else if (!workspace.canWrite()) {
+            The workspace owner has turned off editing for members.
+          } @else if (lastSaved(); as saved) {
+            Saved to Quick Notes ·
+            <a
+              [routerLink]="['/pages', saved.id]"
+              class="font-label text-light-primary hover:underline dark:text-dark-primary"
+              >open “{{ saved.title }}”</a
+            >
+          } @else {
+            Saves privately to Quick Notes; move to shared pages anytime.
+          }
+        </span>
+        <div class="flex items-center gap-gutter-sm">
+          <button
+            type="button"
+            class="inline-flex items-center justify-center rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low disabled:opacity-50 dark:border-dark-outline-variant dark:bg-dark-surface-container-high dark:text-dark-on-surface"
+            [disabled]="!canSave()"
+            (click)="save(true)"
+          >
+            Open in editor
+          </button>
+          <button
+            type="button"
+            class="inline-flex items-center justify-center rounded bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container disabled:opacity-50 dark:bg-dark-primary dark:text-dark-on-primary"
+            [disabled]="!canSave()"
+            (click)="save(false)"
+          >
+            {{ saving() ? 'Saving...' : 'Save quick note' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  @if (loadError()) {
+    <p
+      role="alert"
+      class="rounded-md border border-light-outline-variant bg-light-surface-container p-gutter-md font-body text-body-sm dark:border-dark-outline-variant dark:bg-dark-surface-container"
+    >
+      Some sections couldn't load: {{ loadError() }}. If you haven't yet, run
+      <code class="font-mono text-mono-md">schema_v5.sql</code> in Supabase.
+    </p>
+  }
+
+  <!-- Favorites -->
+  <section aria-labelledby="favorites-heading" class="flex flex-col gap-gutter-md">
+    <div class="flex items-center justify-between">
+      <h2
+        id="favorites-heading"
+        class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface"
+      >
+        Favorites
+      </h2>
+      <a
+        routerLink="/favorites"
+        class="font-label text-label-md text-light-primary hover:underline dark:text-dark-primary"
+        >View all</a
+      >
+    </div>
+
+    @if (favorites().length === 0) {
+      <p
+        class="rounded-lg border border-dashed border-light-outline-variant p-gutter-lg font-body text-body-sm text-light-on-surface-variant dark:border-dark-outline-variant dark:text-dark-on-surface-variant"
+      >
+        Nothing starred yet. Open a page and use the star in its header to keep it here.
+      </p>
+    } @else {
+      <div class="grid grid-cols-1 items-stretch gap-gutter-md md:grid-cols-3">
+        @for (f of favorites(); track f.id) {
+          <a
+            [routerLink]="['/pages', f.id]"
+            [class]="
+              card +
+              ' flex h-full flex-col justify-between gap-gutter-sm p-gutter-lg transition-colors duration-state-change hover:border-light-primary hover:bg-light-surface-container-low dark:hover:border-dark-primary dark:hover:bg-dark-surface-container-high'
+            "
+          >
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex min-w-0 items-center gap-gutter-sm">
+                  <ng-icon
+                    name="lucideFileText"
+                    size="16"
+                    class="shrink-0 text-light-primary dark:text-dark-primary"
+                    aria-hidden="true"
+                  />
+                  <h3
+                    class="truncate font-title text-title-md text-light-on-surface dark:text-dark-on-surface"
+                  >
+                    {{ f.title }}
+                  </h3>
+                </div>
+                <ng-icon
+                  name="lucideStar"
+                  size="14"
+                  class="shrink-0 text-light-primary dark:text-dark-primary [&_svg]:fill-current"
+                  aria-hidden="true"
+                />
+              </div>
+              @if (f.snippet) {
+                <p
+                  class="text-pretty font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                >
+                  {{ f.snippet }}
+                </p>
+              }
+            </div>
+            <span
+              class="font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >
+              {{ f.folder ?? 'Top level' }} · Edited {{ ago(f.at) }}
+            </span>
+          </a>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Recently opened and edited -->
+  <section aria-label="Recent pages" class="grid grid-cols-1 gap-gutter-xl lg:grid-cols-2">
+    <div class="flex flex-col gap-gutter-sm">
+      <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+        Recently opened
+      </h2>
+      <div
+        [class]="card + ' divide-y divide-light-outline-variant dark:divide-dark-outline-variant'"
+      >
+        @for (p of opened(); track p.id) {
+          <a [routerLink]="['/pages', p.id]" [class]="row">
+            <div class="flex min-w-0 items-center gap-gutter-sm">
+              <ng-icon
+                name="lucideFileText"
+                size="16"
+                class="shrink-0 text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                aria-hidden="true"
+              />
+              <div class="flex min-w-0 flex-col">
+                <span
+                  class="truncate font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
+                  >{{ p.title }}</span
+                >
+                <span
+                  class="truncate font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                  >{{ p.folder ?? 'Top level' }}</span
+                >
+              </div>
+            </div>
+            <span
+              class="shrink-0 font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant"
+              >{{ ago(p.at) }}</span
+            >
+          </a>
+        } @empty {
+          <p
+            class="p-gutter-lg font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >
+            Pages you open will show up here.
+          </p>
+        }
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-gutter-sm">
+      <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+        Recently edited
+      </h2>
+      <div
+        [class]="card + ' divide-y divide-light-outline-variant dark:divide-dark-outline-variant'"
+      >
+        @for (e of edited(); track e.id) {
+          <a [routerLink]="['/pages', e.id]" [class]="row">
+            <div class="flex min-w-0 items-center gap-gutter-sm">
+              <app-avatar
+                [name]="e.editorName"
+                [src]="e.editorAvatar"
+                size="sm"
+                variant="secondary"
+              />
+              <div class="flex min-w-0 flex-col">
+                <span
+                  class="truncate font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
+                  >{{ e.title }}</span
+                >
+                <span
+                  class="truncate font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                  >Edited by {{ e.editorName }}</span
+                >
+              </div>
+            </div>
+            <span
+              class="shrink-0 font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant"
+              >{{ ago(e.at) }}</span
+            >
+          </a>
+        } @empty {
+          <p
+            class="p-gutter-lg font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >
+            No pages yet. Create the first one with “New page”.
+          </p>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Activity and members -->
+  <section aria-label="Collaboration" class="grid grid-cols-1 gap-gutter-xl lg:grid-cols-3">
+    <div class="flex flex-col gap-gutter-sm lg:col-span-2">
+      <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+        Recent activity
+      </h2>
+      <div [class]="card + ' flex flex-col gap-gutter-md p-gutter-lg'">
+        @for (a of activity(); track a.id; let first = $first) {
+          <div
+            class="flex items-start justify-between gap-gutter-md"
+            [class]="
+              first
+                ? ''
+                : 'border-t border-light-outline-variant pt-gutter-md dark:border-dark-outline-variant'
+            "
+          >
+            <div class="flex min-w-0 items-start gap-gutter-sm">
+              <app-avatar
+                class="mt-0.5"
+                [name]="a.actorName"
+                [src]="a.actorAvatar"
+                size="sm"
+                variant="secondary"
+              />
+              <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                {{ a.actorName }} {{ a.verb }}
+                <a
+                  [routerLink]="['/pages', a.pageId]"
+                  class="font-label text-light-primary hover:underline dark:text-dark-primary"
+                  >{{ a.pageTitle }}</a
+                >
+              </p>
+            </div>
+            <span
+              class="shrink-0 font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant"
+              >{{ ago(a.at) }}</span
+            >
+          </div>
+        } @empty {
+          <p
+            class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >
+            Edits by anyone in the workspace will show up here.
+          </p>
+        }
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-gutter-sm">
+      <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+        Workspace members
+      </h2>
+      <div [class]="card + ' flex flex-col gap-gutter-md p-gutter-lg'">
+        @for (m of workspace.members(); track m.id) {
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex min-w-0 items-center gap-gutter-sm">
+              <app-avatar
+                [name]="m.username"
+                [src]="m.avatar_url"
+                size="md"
+                [variant]="isOwner(m.id) ? 'primary' : 'secondary'"
+              />
+              <div class="flex min-w-0 flex-col">
+                <span
+                  class="truncate font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
+                  >{{ m.username }}</span
+                >
+                <span
+                  class="truncate font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                  >{{ m.email }}</span
+                >
+              </div>
+            </div>
+            <span
+              class="shrink-0 rounded-sm bg-light-surface-container-high px-gutter-sm py-0.5 font-label text-label-sm text-light-on-surface-variant dark:bg-dark-surface-container-highest dark:text-dark-on-surface-variant"
+              >{{ roleLabel(m.id) }}</span
+            >
+          </div>
+        }
+
+        <div
+          class="border-t border-dashed border-light-outline-variant pt-gutter-sm dark:border-dark-outline-variant"
+        >
+          @if (quickNotes().length === 0) {
+            <p
+              class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >
+              Your quick notes: none yet. Capture a thought above and it will show up here.
+            </p>
+          } @else {
+            <p
+              class="mb-gutter-xs font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >
+              Your quick notes
+            </p>
+            <ul class="flex flex-col gap-gutter-xs">
+              @for (q of quickNotes(); track q.id) {
+                <li>
+                  <a
+                    [routerLink]="['/pages', q.id]"
+                    class="flex items-center justify-between gap-gutter-sm font-body text-body-sm text-light-on-surface hover:text-light-primary dark:text-dark-on-surface dark:hover:text-dark-primary"
+                  >
+                    <span class="truncate">{{ q.title }}</span>
+                    <span
+                      class="shrink-0 font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                      >{{ ago(q.at) }}</span
+                    >
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

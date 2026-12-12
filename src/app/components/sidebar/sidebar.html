@@ -1,0 +1,171 @@
+<ng-template #navLink let-item>
+  <a
+    [routerLink]="item.path"
+    routerLinkActive=""
+    #rla="routerLinkActive"
+    ariaCurrentWhenActive="page"
+    [routerLinkActiveOptions]="{ exact: item.exact === true }"
+    [attr.aria-label]="item.label"
+    [attr.title]="rail() ? item.label : null"
+    [ngClass]="[rla.isActive ? navActive : navIdle, rail() ? 'lg:justify-center lg:px-0' : '']"
+    class="flex items-center gap-gutter-sm rounded-sm px-gutter-sm py-1.5 transition-colors duration-state-change"
+  >
+    <ng-icon
+      [name]="item.icon"
+      size="16"
+      aria-hidden="true"
+      class="shrink-0"
+      [ngClass]="rla.isActive ? iconActive : ''"
+    />
+    <span class="font-label text-label-lg" [ngClass]="rail() ? 'lg:hidden' : ''">{{
+      item.label
+    }}</span>
+  </a>
+</ng-template>
+
+<!-- Mobile backdrop -->
+@if (layout.mobileOpen()) {
+  <div
+    class="fixed inset-0 z-30 bg-black/40 lg:hidden"
+    aria-hidden="true"
+    (click)="layout.closeMobile()"
+  ></div>
+}
+
+<aside
+  aria-label="Workspace navigation"
+  [ngClass]="asideClass()"
+  class="fixed inset-y-0 left-0 z-40 w-64 shrink-0 flex-col justify-between overflow-y-auto overflow-x-hidden transition-[width] duration-surface-enter ease-surface-enter border-r border-light-outline-variant bg-light-surface-container-low dark:border-dark-outline-variant dark:bg-dark-surface-container-low lg:sticky lg:top-0 lg:z-auto lg:h-screen"
+>
+  <div class="flex flex-col gap-gutter-md p-gutter-md">
+    <!-- Brand and workspace -->
+    <div class="flex items-center justify-between gap-gutter-sm">
+      <div
+        class="flex min-w-0 flex-1 items-center gap-gutter-sm px-gutter-sm py-1.5"
+        [ngClass]="rail() ? 'lg:justify-center lg:px-0' : ''"
+        [attr.title]="rail() ? workspaceName() : null"
+      >
+        <span
+          class="flex size-6 shrink-0 items-center justify-center rounded-sm bg-light-primary font-headline text-title-sm text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary"
+        >
+          {{ brandInitial }}
+        </span>
+        <div class="flex min-w-0 flex-col" [ngClass]="rail() ? 'lg:hidden' : ''">
+          <span
+            class="truncate font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"
+            >{{ workspaceName() }}</span
+          >
+          <span
+            class="truncate font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >
+            {{ appName }}
+            @if (layout.memberCount() !== null) {
+              · {{ layout.memberCount() }} members
+            }
+          </span>
+        </div>
+      </div>
+      <button
+        type="button"
+        aria-label="New page"
+        title="New page"
+        class="inline-flex size-8 shrink-0 items-center justify-center rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-colors duration-state-change hover:border-light-primary dark:border-dark-outline-variant dark:bg-dark-surface-container dark:text-dark-on-surface dark:hover:border-dark-primary"
+        [ngClass]="rail() ? 'lg:hidden' : ''"
+        [disabled]="actions.busy()"
+        (click)="actions.newPage()"
+      >
+        <ng-icon name="lucideSquarePen" size="16" />
+      </button>
+      <!-- The drawer covers the header's toggle button, so it needs its own close button -->
+      <button
+        type="button"
+        aria-label="Close navigation"
+        title="Close"
+        class="inline-flex size-8 shrink-0 items-center justify-center rounded-sm text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container dark:hover:text-dark-on-surface lg:hidden"
+        (click)="layout.closeMobile()"
+      >
+        <ng-icon name="lucideX" size="16" />
+      </button>
+    </div>
+
+    <!-- Search trigger -->
+    <button
+      type="button"
+      aria-label="Search pages"
+      [attr.title]="rail() ? 'Search pages (Ctrl+K)' : null"
+      [ngClass]="rail() ? 'lg:justify-center lg:px-0' : ''"
+      class="flex w-full items-center justify-between gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-1.5 text-light-on-surface-variant transition-colors duration-state-change hover:border-light-outline dark:border-dark-outline-variant dark:bg-dark-surface-container dark:text-dark-on-surface-variant dark:hover:border-dark-outline"
+    >
+      <span class="flex items-center gap-gutter-sm">
+        <ng-icon name="lucideSearch" size="14" aria-hidden="true" />
+        <span class="font-body text-body-sm" [ngClass]="rail() ? 'lg:hidden' : ''"
+          >Search pages...</span
+        >
+      </span>
+      <kbd
+        [ngClass]="rail() ? 'lg:hidden' : ''"
+        class="rounded-sm bg-light-surface-container px-1.5 py-0.5 font-mono text-mono-sm dark:bg-dark-surface-container-high"
+        >Ctrl+K</kbd
+      >
+    </button>
+
+    <nav aria-label="Primary" class="flex flex-col gap-0.5">
+      @for (item of primaryNav; track item.path) {
+        <ng-container *ngTemplateOutlet="navLink; context: { $implicit: item }" />
+      }
+    </nav>
+
+    <div
+      class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-sm dark:border-dark-outline-variant"
+    >
+      <span
+        class="px-gutter-sm py-1 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+        [ngClass]="rail() ? 'lg:hidden' : ''"
+        >Learn</span
+      >
+      <nav aria-label="Learn" class="flex flex-col gap-0.5">
+        @for (item of learnNav; track item.path) {
+          <ng-container *ngTemplateOutlet="navLink; context: { $implicit: item }" />
+        }
+      </nav>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div
+    class="flex flex-col gap-gutter-xs border-t border-light-outline-variant p-gutter-md dark:border-dark-outline-variant"
+  >
+    <ng-container *ngTemplateOutlet="navLink; context: { $implicit: membersNav }" />
+    <ng-container *ngTemplateOutlet="navLink; context: { $implicit: settingsNav }" />
+
+    <div
+      class="mt-gutter-xs flex items-center justify-between gap-gutter-sm border-t border-light-outline-variant pt-gutter-sm dark:border-dark-outline-variant"
+      [ngClass]="rail() ? 'lg:flex-col' : ''"
+    >
+      <div
+        class="flex min-w-0 items-center gap-gutter-sm px-gutter-xs py-1"
+        [attr.title]="rail() ? displayName() : null"
+      >
+        <app-avatar [name]="displayName()" [src]="auth.profile()?.avatar_url" size="sm" variant="container" />
+        <div class="flex min-w-0 flex-col" [ngClass]="rail() ? 'lg:hidden' : ''">
+          <span
+            class="truncate font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+            >{{ displayName() }}</span
+          >
+          <span
+            class="truncate font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >{{ auth.user()?.email }}</span
+          >
+        </div>
+      </div>
+      <button
+        type="button"
+        class="inline-flex size-8 shrink-0 items-center justify-center rounded-sm text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container dark:hover:text-dark-on-surface"
+        [attr.aria-label]="theme.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+        (click)="theme.toggle()"
+      >
+        <ng-icon [name]="theme.isDark() ? 'lucideSun' : 'lucideMoon'" size="16" />
+      </button>
+    </div>
+  </div>
+</aside>
