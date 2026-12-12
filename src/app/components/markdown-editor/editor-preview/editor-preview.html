@@ -2,11 +2,19 @@
   class="min-h-[60vh] rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl dark:border-dark-outline-variant dark:bg-dark-surface-container"
 >
   @if (source().trim()) {
-    <div
-      class="prose max-w-none dark:prose-invert prose-headings:font-headline prose-a:text-light-primary dark:prose-a:text-dark-primary markdown"
-      [innerHTML]="html()"
-      (click)="onClick($event)"
-    ></div>
+    @if (renderError()) {
+      <p class="text-destructive" role="alert">Preview error: {{ renderError() }}</p>
+    } @else if (rendering()) {
+      <p class="text-light-on-surface-variant dark:text-dark-on-surface-variant" role="status">
+        Rendering preview…
+      </p>
+    } @else {
+      <div
+        class="prose max-w-none dark:prose-invert prose-headings:font-headline prose-a:text-light-primary dark:prose-a:text-dark-primary markdown"
+        [innerHTML]="html()"
+        (click)="onClick($event)"
+      ></div>
+    }
   } @else {
     <p
       class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"

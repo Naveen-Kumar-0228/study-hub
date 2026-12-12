@@ -63,7 +63,7 @@ export class NotificationsService {
     const { data, error } = await this.sb
       .from('notifications')
       .select(
-        'id, note_id, revision_id, read, created_at, actor:profiles!actor_id(username), note:notes!note_id(title)',
+        'id, note_id, revision_id, read, created_at, actor:profiles!actor_id(username), note:pages!note_id(title)',
       )
       .order('created_at', { ascending: false })
       .limit(50);

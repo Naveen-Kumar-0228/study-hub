@@ -3,14 +3,17 @@
    Dark mode: add class="dark" on <html> (or any ancestor). */
 
 .markdown {
+  --md-code-bg: #f6f8fa;
+  --md-code-text: #24292e;
+}
+
+.markdown {
   --md-text: #252536;
   --md-muted: #5e5e6e;
   --md-border: #e8e8ed;
   --md-surface: #f8f8fa;
   --md-primary: #4531c5;
   --md-primary-soft: #efedff;
-  --md-code-bg: #1e1e24;
-  --md-code-text: #e4e4ea;
   --md-inline-code-bg: #f2f2f6;
   --md-mark: #fff1a8;
 
@@ -28,10 +31,13 @@
   --md-surface: #1a1a1f;
   --md-primary: #a79bff;
   --md-primary-soft: #26234a;
-  --md-code-bg: #0e0e11;
-  --md-code-text: #e4e4ea;
   --md-inline-code-bg: #26262e;
   --md-mark: #5c4b00;
+}
+
+.dark .markdown {
+  --md-code-bg: #0d1117;
+  --md-code-text: #e1e4e8;
 }
 
 /* Spacing rhythm: first/last child have no outer margin */
@@ -145,7 +151,9 @@
   line-height: 1.55;
   tab-size: 2;
 }
-.markdown pre code { background: none; padding: 0; font-size: 0.8125rem; color: inherit; }
+.markdown pre code { background: none; padding: 0; color: inherit; }
+.markdown .shiki span { color: var(--shiki-light); }
+.dark .markdown .shiki span { color: var(--shiki-dark); }
 .markdown kbd {
   border: 1px solid var(--md-border);
   border-bottom-width: 2px;

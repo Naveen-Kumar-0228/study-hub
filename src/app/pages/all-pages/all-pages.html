@@ -22,6 +22,7 @@
             type="button"
             class="inline-flex items-center gap-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low dark:border-dark-outline-variant dark:bg-dark-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container-high"
             (click)="newFolder(view() === 'grid' ? gridFolder() : null)"
+            [disabled]="!workspace.canWrite()"
           >
             <ng-icon
               name="lucideFolderPlus"
@@ -244,17 +245,13 @@
 
             <!-- Author -->
             <div class="flex items-center gap-gutter-xs sm:col-span-2">
-              <span
-                class="flex size-5 items-center justify-center rounded-full font-label text-label-sm cursor-help"
+              <app-avatar
+                [name]="r.authorName"
+                [src]="r.authorAvatar"
+                size="sm"
+                variant="container"
                 [hlmTooltip]="r.authorName"
-                [ngClass]="
-                  r.author_id === myId()
-                    ? 'bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary'
-                    : 'bg-light-secondary text-light-on-secondary dark:bg-dark-secondary-container dark:text-dark-on-secondary-container'
-                "
-                aria-hidden="true"
-                >{{ initials(r.authorName) }}</span
-              >
+              />
             </div>
 
             <!-- Modified -->
@@ -395,10 +392,19 @@
   <hlm-dropdown-menu class="rounded-sm">
     @if (canEdit(r)) {
       <hlm-dropdown-menu-group>
-        <button hlmDropdownMenuItem (click)="startRename(r)" class="w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-left font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
+        <button
+          hlmDropdownMenuItem
+          (click)="startRename(r)"
+          class="w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-left font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors"
+        >
           Rename
         </button>
-        <button hlmDropdownMenuItem (click)="openMove(r)" class="w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-left font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
+        <button
+          hlmDropdownMenuItem
+          [hlmDialogTriggerFor]="moveDialogTrigger"
+          (click)="openMove(r)"
+          class="w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-left font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors"
+        >
           Move to...
         </button>
       </hlm-dropdown-menu-group>
@@ -406,7 +412,13 @@
     @if (isOwner(r)) {
       <hlm-dropdown-menu-separator />
       <hlm-dropdown-menu-group>
-        <button hlmDropdownMenuItem variant="destructive" (click)="remove(r)" class="w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-left font-label text-label-md text-light-error hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
+        <button
+          hlmDropdownMenuItem
+          variant="destructive"
+          [hlmAlertDialogTriggerFor]="deleteDialog"
+          (click)="requestRemove(r)"
+          class="w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-left font-label text-label-md text-light-error hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors"
+        >
           Delete
         </button>
       </hlm-dropdown-menu-group>
@@ -421,43 +433,68 @@
   </hlm-dropdown-menu>
 </ng-template>
 
-<!-- Move dialog -->
-<dialog
-  #moveDialog
-  aria-labelledby="move-title"
-  class="m-auto w-full max-w-sm rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-0 text-light-on-surface shadow-lg backdrop:bg-black/40 dark:border-dark-outline-variant dark:bg-dark-surface-container-high dark:text-dark-on-surface"
-  (close)="moveTarget.set(null)"
->
-  <div class="flex flex-col gap-gutter-md p-gutter-xl">
-    <h2 id="move-title" class="font-headline text-headline-sm">Move “{{ moveTarget()?.title }}”</h2>
-    <label class="grid gap-1">
-      <span class="font-label text-label-lg">Destination</span>
-      <select
-        class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary dark:border-dark-outline-variant dark:bg-dark-surface-container dark:focus:ring-dark-primary"
-        (change)="moveDestination.set($any($event.target).value || null)"
+<hlm-alert-dialog #deleteDialog="hlmAlertDialog">
+  <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" size="sm">
+    <hlm-alert-dialog-header>
+      <hlm-alert-dialog-media
+        class="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive"
       >
-        @for (o of folderOptions(); track o.id) {
-          <option [value]="o.id ?? ''" [selected]="o.id === moveDestination()">
-            {{ o.label }}
-          </option>
-        }
-      </select>
-    </label>
-    <div class="flex justify-end gap-gutter-sm">
+        <ng-icon name="lucideTrash2" />
+      </hlm-alert-dialog-media>
+      <h2 hlmAlertDialogTitle>
+        Delete {{ deleteTarget()?.kind === 'folder' ? 'folder' : 'page' }}?
+      </h2>
+      <p hlmAlertDialogDescription>
+        {{ deleteDescription() }}
+      </p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button hlmAlertDialogCancel>Cancel</button>
+      <button hlmAlertDialogAction variant="destructive" (click)="confirmDelete()">Delete</button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>
+
+<hlm-dialog #moveDialogTrigger>
+  <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-sm">
+    <hlm-dialog-header>
+      <h2 hlmDialogTitle class="font-headline text-headline-sm">
+        Move “{{ moveTarget()?.title }}”
+      </h2>
+    </hlm-dialog-header>
+    <hlm-select [itemToString]="moveItemsToString" [(value)]="moveDestination">
+      <hlm-select-trigger
+        class="w-full rounded border-light-outline-variant bg-light-surface-container-lowest py-gutter-sm font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary dark:border-dark-outline-variant dark:bg-dark-surface-container dark:focus:ring-dark-primary"
+      >
+        <hlm-select-value placeholder="Destination" />
+      </hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        <hlm-select-group>
+          @for (f of folderOptions(); track f.id) {
+            <hlm-select-item [value]="f.id ?? ''">{{ f.label }}</hlm-select-item>
+          }
+        </hlm-select-group>
+      </hlm-select-content>
+    </hlm-select>
+    <hlm-dialog-footer>
       <button
-        type="button"
+        hlmBtn
+        variant="outline"
+        hlmDialogClose
         class="rounded border border-light-outline-variant px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-surface-container dark:border-dark-outline-variant dark:hover:bg-dark-surface-container"
         (click)="closeMove()"
       >
         Cancel
       </button>
       <button
+        hlmBtn
+        hlmDialogClose
         type="button"
-        class="rounded bg-light-primary px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary"
         (click)="confirmMove()"
+        class="rounded bg-light-primary px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary"
       >
         Move
       </button>
-    </div>
-  </div>
-</dialog>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

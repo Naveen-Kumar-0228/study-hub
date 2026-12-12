@@ -14,9 +14,10 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideUserPlus } from '@ng-icons/lucide';
 import { WorkspaceService } from '../../services/workspace.service';
 import { AuthService } from '../../services/auth.service';
+import { Avatar } from '../../components/avatar/avatar';
 
 @Component({
-  imports: [NgClass, NgIcon],
+  imports: [NgClass, NgIcon, Avatar],
   selector: 'app-workspace-settings',
   styleUrl: './workspace-settings.css',
   templateUrl: './workspace-settings.html',

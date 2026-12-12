@@ -38,19 +38,35 @@
     <h2 id="profile-title" class="font-title text-title-md">Profile</h2>
 
     <div class="mt-gutter-lg flex items-center gap-gutter-lg">
-      <span
-        class="flex size-16 shrink-0 items-center justify-center rounded-full bg-light-primary-container font-headline text-headline-md text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container"
-        aria-hidden="true"
-        >{{ initials() }}</span
-      >
+      <app-avatar [name]="name() || auth.profile()?.username || ''" [src]="auth.profile()?.avatar_url" size="xl" />
       <div class="min-w-0">
-        <p class="truncate font-title text-title-md">{{ name() || auth.profile()?.username }}</p>
-        <p
-          class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
-        >
-          {{ workspace.isOwner() ? 'Workspace owner' : 'Member' }}
-        </p>
-      </div>
+            <p class="truncate font-title text-title-md">{{ name() || auth.profile()?.username }}</p>
+            <p class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              {{ workspace.isOwner() ? 'Workspace owner' : 'Member' }}
+            </p>
+            <div class="mt-gutter-sm flex flex-wrap items-center gap-gutter-sm">
+              <!-- The real file input stays hidden; the button opens it -->
+              <input
+                #avatarInput
+                type="file"
+                class="hidden"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                aria-label="Choose a profile picture"
+                (change)="onAvatarPicked($event)"
+              />
+              <button type="button" [class]="secondaryBtn" [disabled]="avatarBusy()" (click)="avatarInput.click()">
+                {{ avatarBusy() ? 'Uploading...' : auth.profile()?.avatar_url ? 'Change picture' : 'Upload picture' }}
+              </button>
+              @if (auth.profile()?.avatar_url && !avatarBusy()) {
+                <button type="button" class="rounded px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container-high" (click)="removeAvatar()">Remove</button>
+              }
+            </div>
+            @if (avatarError()) {
+              <p role="alert" class="mt-gutter-sm font-label text-label-md text-light-error dark:text-dark-error">{{ avatarError() }}</p>
+            } @else {
+              <p class="mt-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">PNG, JPEG, WebP or GIF. It is cropped to a square.</p>
+            }
+          </div>
     </div>
 
     <div class="mt-gutter-lg grid gap-gutter-lg sm:grid-cols-2">

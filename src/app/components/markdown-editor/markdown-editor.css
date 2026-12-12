@@ -1,8 +1,17 @@
 .md-editor__source {
-  min-height: 60vh;
+  height: 100%;
+  --md-code-bg: #f6f8fa;
+  --md-code-text: #24292e;
+  --md-code-keyword: #d73a49;
+  --md-code-string: #032f62;
+  --md-code-number: #005cc5;
+  --md-code-title: #6f42c1;
+  --md-code-comment: #6a737d;
+  --md-code-green: #22863a;
+  --md-code-orange: #e36209;
+  --md-code-variable: #24292e;
 
   .cm-editor {
-    min-height: 60vh;
     height: 100%;
   }
 
@@ -11,9 +20,22 @@
   }
 }
 
+.dark .md-editor__source {
+  --md-code-bg: #0d1117;
+  --md-code-text: #e1e4e8;
+  --md-code-keyword: #f97583;
+  --md-code-string: #9ecbff;
+  --md-code-number: #79b8ff;
+  --md-code-title: #b392f0;
+  --md-code-comment: #8b949e;
+  --md-code-green: #85e89d;
+  --md-code-orange: #ffab70;
+  --md-code-variable: #e1e4e8;
+}
+
 .md-editor__preview > div {
   border: 0;
   border-radius: 0;
   background: transparent;
-  min-height: 60vh;
+  height: 100%;
 }

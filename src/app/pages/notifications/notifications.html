@@ -50,7 +50,7 @@
         <li>
           <a
             class="flex items-start gap-3 rounded-lg border border-border bg-card p-4 text-card-foreground hover:bg-accent"
-            [routerLink]="['/pages', n.id]"
+            [routerLink]="['/pages', n.note_id, 'history']"
             [queryParams]="{ rev: n.revision_id }"
             (click)="svc.markRead(n.id)"
           >

@@ -6,9 +6,10 @@ import { AuthService } from '../../services/auth.service';
 import { ThemeService } from '../../services/theme';
 import { WorkspaceService } from '../../services/workspace.service';
 import { EditorModePref, ThemeOption } from '../../utils/interface';
+import { Avatar } from '../../components/avatar/avatar';
 
 @Component({
-  imports: [NgClass, NgIcon],
+  imports: [NgClass, NgIcon, Avatar],
   selector: 'app-settings',
   styleUrl: './settings.css',
   templateUrl: './settings.html',
@@ -62,7 +63,6 @@ export class Settings {
     ];
   })();
 
-  // Drafts for the Save button
   protected readonly name = signal(this.auth.profile()?.username ?? '');
   protected readonly mode = signal<EditorModePref>(
     this.auth.profile()?.default_editor_mode ?? 'split',
@@ -79,9 +79,10 @@ export class Settings {
     const p = this.auth.profile();
     return !!p && (this.name().trim() !== p.username || this.mode() !== p.default_editor_mode);
   });
-  protected readonly initials = computed(() =>
-    (this.name().trim() || this.auth.profile()?.username || '?').slice(0, 2).toUpperCase(),
-  );
+
+  // Profile picture
+  protected readonly avatarBusy = signal(false);
+  protected readonly avatarError = signal<string | null>(null);
 
   // Password form
   protected readonly pwOpen = signal(false);
@@ -108,6 +109,27 @@ export class Settings {
     this.saving.set(false);
     if (error) this.error.set(error);
     else this.saved.set(true);
+  }
+
+  protected async onAvatarPicked(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = ''; // so choosing the same file again still fires
+    if (!file) return;
+
+    this.avatarBusy.set(true);
+    this.avatarError.set(null);
+    const { error } = await this.auth.uploadAvatar(file);
+    this.avatarBusy.set(false);
+    if (error) this.avatarError.set(error);
+  }
+
+  protected async removeAvatar(): Promise<void> {
+    this.avatarBusy.set(true);
+    this.avatarError.set(null);
+    const { error } = await this.auth.removeAvatar();
+    this.avatarBusy.set(false);
+    if (error) this.avatarError.set(error);
   }
 
   protected openPassword(): void {

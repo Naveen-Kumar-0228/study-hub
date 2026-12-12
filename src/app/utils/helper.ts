@@ -1,4 +1,4 @@
-import { Edit, FormatAction } from "./interface";
+import { Edit, FormatAction } from './interface';
 
 export function normalizeUrl(input: string): string | null {
   const value = input.trim();
@@ -221,4 +221,58 @@ function clearHeading(text: string, start: number, end: number): Edit {
     selStart: collapsed ? lineStart + insert.length : lineStart,
     selEnd: lineStart + insert.length,
   };
+}
+
+export async function squareAvatar(file: Blob, size = 256): Promise<Blob> {
+  const bitmap = await createImageBitmap(file); // also applies the photo's rotation
+  const side = Math.min(bitmap.width, bitmap.height);
+  const sx = (bitmap.width - side) / 2;
+  const sy = (bitmap.height - side) / 2;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Could not process that image.');
+  ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, size, size);
+  bitmap.close();
+
+  const toBlob = (type: string, quality: number) =>
+    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+
+  const webp = await toBlob('image/webp', 0.9);
+  if (webp && webp.type === 'image/webp') return webp;
+
+  const jpeg = await toBlob('image/jpeg', 0.9);
+  if (!jpeg) throw new Error('Could not process that image.');
+  return jpeg;
+}
+
+/** A short plain-text preview of markdown (headings, links and formatting removed). */
+export function plainSnippet(markdown: string, max = 110): string {
+  const text = markdown
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^\s{0,3}(#{1,6}|[-*+]|\d+\.|>)\s+/gm, '')
+    .replace(/[*_~|]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text.length > max ? `${text.slice(0, max).trimEnd()}…` : text;
+}
+
+/** A page title from the first line of a quick note, e.g. "# Ideas" becomes "Ideas". */
+export function titleFromText(text: string, fallback = 'Quick note'): string {
+  const line = text
+    .split('\n')
+    .map((l) =>
+      l
+        .replace(/^\s{0,3}(#{1,6}|[-*+]|\d+\.|>)\s+/, '')
+        .replace(/[*_`~]/g, '')
+        .trim(),
+    )
+    .find((l) => l.length > 0);
+  if (!line) return fallback;
+  return line.length > 60 ? `${line.slice(0, 60).trimEnd()}…` : line;
 }

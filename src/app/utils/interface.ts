@@ -4,6 +4,10 @@ export type PageKind = 'folder' | 'page';
 export type SortKey = 'modified' | 'name' | 'created';
 export type ViewMode = 'list' | 'grid';
 export type EditorMode = 'source' | 'split' | 'read';
+export type AvatarSize = 'xs' | 'sm' | 'md' | 'xl';
+export type AvatarVariant = 'primary' | 'container' | 'secondary';
+export type Person = { username: string; avatar_url: string | null } | null;
+export type Visibility = 'shared' | 'private';
 export type FormatAction =
   | 'bold'
   | 'italic'
@@ -37,12 +41,14 @@ export interface PageRow {
   allow_edit: boolean;
   author_id: string;
   authorName: string;
+  authorAvatar: string | null;
   created_at: string;
   updated_at: string;
 }
 
 export interface Page extends PageRow {
   body: string;
+  visibility: Visibility;
   editorName: string | null;
 }
 
@@ -63,11 +69,12 @@ export interface RawRow {
   author_id: string;
   created_at: string;
   updated_at: string;
-  author: { username: string } | null;
+  author: { username: string, avatar_url: string | null } | null;
 }
 
 export interface RawPage extends RawRow {
   body: string;
+  visibility: Visibility;
   editor: { username: string } | null;
 }
 
@@ -138,10 +145,52 @@ export interface Member {
   id: string;
   username: string;
   email: string | null;
+  avatar_url: string | null;
 }
 
 export interface ThemeOption {
   value: ThemeMode;
   label: string;
   icon: string;
+}
+
+export interface HomePage {
+  id: string;
+  title: string;
+  folder: string | null;
+  at: string;
+  snippet: string;
+}
+ 
+export interface RecentEdit {
+  id: string;
+  title: string;
+  editorName: string;
+  editorAvatar: string | null;
+  at: string;
+}
+ 
+export interface ActivityItem {
+  id: string;
+  actorName: string;
+  actorAvatar: string | null;
+  pageId: string;
+  pageTitle: string;
+  verb: 'created' | 'updated';
+  at: string;
+}
+ 
+export interface QuickNote {
+  id: string;
+  title: string;
+  at: string;
+}
+  
+export interface RawPageRef {
+  id: string;
+  title: string;
+  body?: string;
+  updated_at?: string;
+  created_at?: string;
+  parent: { title: string } | null;
 }

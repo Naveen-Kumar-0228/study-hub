@@ -20,7 +20,9 @@
     @let p = page()!;
 
     <!-- Breadcrumb, save status, view mode -->
-    <div class="h-10 flex items-center justify-between gap-gutter-sm px-gutter-lg overflow-x-auto">
+    <div
+      class="h-10 flex items-center justify-between gap-gutter-sm px-gutter-lg overflow-x-auto sticky top-[49px] z-10 bg-light-surface dark:bg-dark-surface"
+    >
       <div class="flex items-center gap-gutter-sm min-w-0 shrink-0">
         <nav
           aria-label="Breadcrumb"
@@ -47,6 +49,12 @@
           <span class="size-1.5 rounded-full" [ngClass]="dotClass()"></span>
           {{ statusLabel() }}
         </span>
+        @if (p.visibility === 'private') {
+          <span
+            class="inline-flex items-center rounded-sm border border-light-primary px-gutter-sm py-0.5 font-label text-label-sm text-light-primary dark:border-dark-primary dark:text-dark-primary"
+            >Private quick note</span
+          >
+        }
         <span
           id="last-edited-text"
           class="hidden 2xl:inline font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums"
@@ -58,7 +66,7 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        @if (isOwner()) {
+        @if (isOwner() && canEdit() && p.visibility === 'shared') {
           <label
             for="page-editable-checkbox"
             class="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container cursor-pointer select-none"
@@ -128,10 +136,13 @@
           <button
             type="button"
             aria-label="Favorite page"
-            style="display: none"
+            [attr.aria-pressed]="favorite()"
+            [attr.aria-label]="favorite() ? 'Remove from favorites' : 'Add to favorites'"
+            [attr.title]="favorite() ? 'Remove from favorites' : 'Add to favorites'"
+            (click)="toggleFavorite()"
             class="inline-flex items-center justify-center w-7 h-7 rounded-sm text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change cursor-pointer"
           >
-            <ng-icon name="lucideStar" size="14" />
+            <ng-icon name="lucideStar" size="14" [ngClass]="favorite() ? 'text-light-primary dark:text-dark-primary [&_svg]:fill-current' : ''" />
           </button>
 
           <button
@@ -208,13 +219,11 @@
         >
           You're editing {{ p.authorName }}'s page. They'll be notified when you save.
         </p>
-      } @else if (!canEdit()) {
-        <p
-          class="rounded-md border border-light-outline-variant bg-light-surface-container p-gutter-md font-body text-body-sm dark:border-dark-outline-variant dark:bg-dark-surface-container"
-        >
-          Read only. {{ p.authorName }} hasn't allowed edits on this page.
-        </p>
-      }
+       } @else if (!canEdit()) {
+          <p class="rounded-md border border-light-outline-variant bg-light-surface-container p-gutter-md font-body text-body-sm dark:border-dark-outline-variant dark:bg-dark-surface-container">
+            {{ readOnlyMessage() }}
+          </p>
+        }
 
       <!-- Editor -->
       <app-markdown-editor [(value)]="body" [readOnly]="!canEdit()" [mode]="effectiveMode()" />
@@ -233,6 +242,16 @@
           }
         </div>
       }
+
+      @if (isOwner() && canEdit() && p.visibility === 'private') {
+            <button
+              type="button"
+              class="rounded border border-light-outline-variant px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface hover:bg-light-surface-container dark:border-dark-outline-variant dark:text-dark-on-surface dark:hover:bg-dark-surface-container-high"
+              (click)="moveToShared()"
+            >
+              Move to shared pages
+            </button>
+          }
     </div>
   }
 </div>
@@ -254,7 +273,7 @@
         Copy URL
       </button>
     </hlm-dropdown-menu-group>
-    @if (isOwner()) {
+    @if (isOwner() && canEdit()) {
       <hlm-dropdown-menu-separator />
       <hlm-dropdown-menu-group>
         <button

@@ -11,6 +11,7 @@ import {
   lucideHistory,
   lucidePencil,
   lucideSave,
+  lucideStar,
 } from '@ng-icons/lucide';
 import { MarkdownEditor } from '../../components/markdown-editor/markdown-editor';
 import { HasUnsavedChanges } from '../../guards/unsaved.guard';
@@ -21,6 +22,7 @@ import { relativeTime } from '../../shared/time';
 import { HlmResizableImports } from '@spartan-ng/helm/resizable';
 import { EditorToolbar } from '../../components/markdown-editor/editor-toolbar/editor-toolbar';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { WorkspaceService } from '../../services/workspace.service';
 
 
 @Component({
@@ -38,7 +40,8 @@ import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
       lucideHistory,
       lucidePencil,
       lucideSave,
-      lucideEllipsis
+      lucideEllipsis,
+      lucideStar
     }),
   ],
 })
@@ -47,6 +50,7 @@ export class PageEditor implements OnInit, HasUnsavedChanges {
   private readonly router = inject(Router);
   private readonly pages = inject(PageService);
   private readonly auth = inject(AuthService);
+  private readonly workspace = inject(WorkspaceService);
 
   private readonly id = this.route.snapshot.paramMap.get('id') ?? '';
   private leaving = false;
@@ -69,6 +73,7 @@ export class PageEditor implements OnInit, HasUnsavedChanges {
   protected readonly error = signal<string | null>(null);
   protected readonly conflict = signal(false);
   protected readonly mode = signal<EditorMode>('split');
+  protected readonly favorite = signal(false);
 
   // The draft being typed
   protected readonly title = signal('');
@@ -79,13 +84,18 @@ export class PageEditor implements OnInit, HasUnsavedChanges {
   protected readonly effectiveMode = computed<EditorMode>(() =>
     this.canEdit() ? this.mode() : 'read',
   );
+  protected readonly readOnlyMessage = computed(() =>
+    this.workspace.canWrite()
+      ? `Read only. ${this.page()?.authorName} hasn't allowed edits on this page.`
+      : 'Read only. The workspace owner has turned off editing for members.',
+  );
   protected readonly dirty = computed(() => {
     const p = this.page();
     return !!p && (this.title() !== p.title || this.body() !== p.body);
   });
 
   protected readonly permissionLabel = computed(() =>
-    this.isOwner() ? 'Owner' : this.canEdit() ? 'Shared · Can edit' : 'Shared · Read only',
+    !this.canEdit() ? 'Read only' : this.page()?.visibility === 'private' ? 'Private' : this.isOwner() ? 'Owner' : 'Shared · Can edit',
   );
 
   protected readonly statusLabel = computed(() =>
@@ -148,6 +158,7 @@ export class PageEditor implements OnInit, HasUnsavedChanges {
       this.page.set(page);
       this.title.set(page?.title ?? '');
       this.body.set(page?.body ?? '');
+      if (page) void this.trackOpen(page.id);
     } catch (e) {
       this.error.set(e instanceof Error ? e.message : 'Could not load the page.');
     } finally {
@@ -180,6 +191,39 @@ export class PageEditor implements OnInit, HasUnsavedChanges {
       this.error.set(e instanceof Error ? e.message : 'Could not save.');
     } finally {
       this.saving.set(false);
+    }
+  }
+
+   private async trackOpen(id: string): Promise<void> {
+    try {
+      await this.pages.recordView(id);
+      this.favorite.set(await this.pages.isFavorite(id));
+    } catch {
+      /* recents and favorites are extras */
+    }
+  }
+
+  protected async toggleFavorite(): Promise<void> {
+    const p = this.page();
+    if (!p) return;
+    const next = !this.favorite();
+    this.favorite.set(next); // instant; undone below if it fails
+    try {
+      await this.pages.setFavorite(p.id, next);
+    } catch (e) {
+      this.favorite.set(!next);
+      this.error.set(e instanceof Error ? e.message : 'Could not update favorites.');
+    }
+  }
+
+   protected async moveToShared(): Promise<void> {
+    const p = this.page();
+    if (!p || !confirm('Share this note with everyone in the workspace? It will appear in All Pages.')) return;
+    try {
+      await this.pages.setVisibility(p.id, 'shared');
+      this.page.set({ ...p, visibility: 'shared' });
+    } catch (e) {
+      this.error.set(e instanceof Error ? e.message : 'Could not share the note.');
     }
   }
 

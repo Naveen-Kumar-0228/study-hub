@@ -40,7 +40,7 @@ export class WorkspaceService {
   async loadMembers(): Promise<void> {
     const { data } = await this.sb
       .from('profiles')
-      .select('id, username, email')
+      .select('id, username, email, avatar_url')
       .order('created_at', { ascending: true });
     this.members.set((data ?? []) as Member[]);
   }

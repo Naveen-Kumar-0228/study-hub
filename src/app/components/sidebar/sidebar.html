@@ -43,7 +43,7 @@
       <div
         class="flex min-w-0 flex-1 items-center gap-gutter-sm px-gutter-sm py-1.5"
         [ngClass]="rail() ? 'lg:justify-center lg:px-0' : ''"
-        [attr.title]="rail() ? workspaceName : null"
+        [attr.title]="rail() ? workspaceName() : null"
       >
         <span
           class="flex size-6 shrink-0 items-center justify-center rounded-sm bg-light-primary font-headline text-title-sm text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary"
@@ -53,7 +53,7 @@
         <div class="flex min-w-0 flex-col" [ngClass]="rail() ? 'lg:hidden' : ''">
           <span
             class="truncate font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"
-            >{{ workspaceName }}</span
+            >{{ workspaceName() }}</span
           >
           <span
             class="truncate font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
@@ -146,12 +146,7 @@
         class="flex min-w-0 items-center gap-gutter-sm px-gutter-xs py-1"
         [attr.title]="rail() ? displayName() : null"
       >
-        <span
-          class="flex size-6 shrink-0 items-center justify-center rounded-full bg-light-primary-container font-label text-label-sm text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container"
-          aria-hidden="true"
-        >
-          {{ initials() }}
-        </span>
+        <app-avatar [name]="displayName()" [src]="auth.profile()?.avatar_url" size="sm" variant="container" />
         <div class="flex min-w-0 flex-col" [ngClass]="rail() ? 'lg:hidden' : ''">
           <span
             class="truncate font-label text-label-md text-light-on-surface dark:text-dark-on-surface"

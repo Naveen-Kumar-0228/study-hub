@@ -29,6 +29,7 @@ import { ThemeService } from '../../services/theme';
 import { APP_NAME, WORKSPACE_NAME } from '../../utils/constant';
 import { PageActionService } from '../../services/page-action.service';
 import { WorkspaceService } from '../../services/workspace.service';
+import { Avatar } from '../avatar/avatar';
 
 interface NavItem {
   path: string;
@@ -38,7 +39,7 @@ interface NavItem {
 }
 
 @Component({
-  imports: [NgIcon, RouterLink, RouterLinkActive, HlmButtonImports, NgClass, NgTemplateOutlet],
+  imports: [NgIcon, RouterLink, RouterLinkActive, HlmButtonImports, NgClass, NgTemplateOutlet, Avatar],
   selector: 'app-sidebar',
   styleUrl: './sidebar.css',
   templateUrl: './sidebar.html',

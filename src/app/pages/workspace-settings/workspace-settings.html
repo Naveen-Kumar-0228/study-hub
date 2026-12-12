@@ -110,38 +110,18 @@
         @for (m of workspace.members(); track m.id) {
           <li class="flex items-center justify-between gap-gutter-md py-gutter-md">
             <div class="flex min-w-0 items-center gap-gutter-md">
-              <span
-                class="flex size-9 shrink-0 items-center justify-center rounded-full font-label text-label-md"
-                [ngClass]="
-                  m.id === workspace.workspace()?.owner_id
-                    ? 'bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary'
-                    : 'bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container'
-                "
-                aria-hidden="true"
-                >{{ m.username.slice(0, 2).toUpperCase() }}</span
-              >
-              <div class="min-w-0">
-                <p class="truncate font-label text-label-lg">
-                  {{ m.username }}
-                  @if (m.id === me()) {
-                    <span
-                      class="font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant"
-                      >(you)</span
-                    >
-                  }
-                </p>
-                <p
-                  class="truncate font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
-                >
-                  {{ m.email }}
-                </p>
-              </div>
-            </div>
-            <span
-              class="shrink-0 rounded-sm border px-gutter-sm py-0.5 font-label text-label-sm"
-              [ngClass]="roleClass(m.id)"
-              >{{ roleLabel(m.id) }}</span
-            >
+                  <app-avatar [name]="m.username" [src]="m.avatar_url" size="md" [variant]="m.id === workspace.workspace()?.owner_id ? 'primary' : 'secondary'" />
+                  <div class="min-w-0">
+                    <p class="truncate font-label text-label-lg">
+                      {{ m.username }}
+                      @if (m.id === me()) {
+                        <span class="font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant">(you)</span>
+                      }
+                    </p>
+                    <p class="truncate font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{{ m.email }}</p>
+                  </div>
+                </div>
+                <span class="shrink-0 rounded-sm border px-gutter-sm py-0.5 font-label text-label-sm" [ngClass]="roleClass(m.id)">{{ roleLabel(m.id) }}</span>
           </li>
         }
       </ul>
