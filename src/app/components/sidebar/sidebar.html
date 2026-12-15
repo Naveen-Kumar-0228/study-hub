@@ -8,7 +8,7 @@
     [attr.aria-label]="item.label"
     [attr.title]="rail() ? item.label : null"
     [ngClass]="[rla.isActive ? navActive : navIdle, rail() ? 'lg:justify-center lg:px-0' : '']"
-    class="flex items-center gap-gutter-sm rounded-sm px-gutter-sm py-1.5 transition-colors duration-state-change"
+    class="flex min-h-11 items-center gap-gutter-sm rounded-sm px-gutter-sm py-1.5 transition-colors duration-state-change lg:min-h-0"
   >
     <ng-icon
       [name]="item.icon"
@@ -104,7 +104,7 @@
       </span>
       <kbd
         [ngClass]="rail() ? 'lg:hidden' : ''"
-        class="rounded-sm bg-light-surface-container px-1.5 py-0.5 font-mono text-mono-sm dark:bg-dark-surface-container-high"
+        class="hidden rounded-sm bg-light-surface-container px-1.5 py-0.5 font-mono text-mono-sm dark:bg-dark-surface-container-high lg:inline"
         >Ctrl+K</kbd
       >
     </button>

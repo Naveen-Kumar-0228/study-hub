@@ -20,6 +20,7 @@ import {
   lucideTrash2,
   lucideTrendingUp,
   lucideUsers,
+  lucideX,
   lucideZap,
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -62,6 +63,7 @@ interface NavItem {
       lucideTrash2,
       lucideTrendingUp,
       lucideUsers,
+      lucideX,
       lucideZap,
     }),
   ],

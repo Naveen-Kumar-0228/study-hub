@@ -109,7 +109,7 @@ export class Home {
       this.text.set('');
       this.lastSaved.set(note);
       if (openAfter) {
-        await this.router.navigate(['/pages', note.id]);
+        await this.router.navigate(['/pages', note.id, 'edit']);
       } else {
         this.quickNotes.set(await this.home.quickNotes());
       }

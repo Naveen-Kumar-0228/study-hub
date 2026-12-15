@@ -161,7 +161,7 @@ export interface HomePage {
   at: string;
   snippet: string;
 }
- 
+
 export interface RecentEdit {
   id: string;
   title: string;
@@ -169,7 +169,7 @@ export interface RecentEdit {
   editorAvatar: string | null;
   at: string;
 }
- 
+
 export interface ActivityItem {
   id: string;
   actorName: string;
@@ -179,13 +179,13 @@ export interface ActivityItem {
   verb: 'created' | 'updated';
   at: string;
 }
- 
+
 export interface QuickNote {
   id: string;
   title: string;
   at: string;
 }
-  
+
 export interface RawPageRef {
   id: string;
   title: string;
@@ -193,4 +193,24 @@ export interface RawPageRef {
   updated_at?: string;
   created_at?: string;
   parent: { title: string } | null;
+}
+
+export interface AppNotification {
+  id: string;
+  page_id: string;
+  revision_id: string;
+  read: boolean;
+  created_at: string;
+  actorName: string;
+  pageTitle: string;
+}
+
+export interface RawNotification {
+  id: string;
+  page_id: string;
+  revision_id: string;
+  read: boolean;
+  created_at: string;
+  actor: { username: string } | null;
+  page: { title: string } | null;
 }

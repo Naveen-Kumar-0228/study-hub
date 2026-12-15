@@ -16,7 +16,7 @@ import { PageActionService } from '../../services/page-action.service';
   templateUrl: './header.html',
   providers: [provideIcons({ lucidePanelLeft, lucideSquarePen, lucideUsers })],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block' },
+  host: { class: 'sticky top-0 z-20 block' },
 })
 export class Header {
   protected readonly layout = inject(LayoutService);
@@ -32,10 +32,6 @@ export class Header {
     ),
     { initialValue: '' },
   );
-
-  protected newPage(): void {
-    void this.router.navigateByUrl('/library');
-  }
 
   private currentTitle(): string {
     let route = this.router.routerState.snapshot.root;

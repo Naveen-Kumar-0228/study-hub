@@ -1,7 +1,7 @@
 <button
   type="button"
   aria-haspopup="true"
-  class="inline-flex size-8 items-center justify-center rounded-sm text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container dark:hover:text-dark-on-surface"
+  class="inline-flex size-10 items-center justify-center rounded-sm text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container dark:hover:text-dark-on-surface lg:size-8"
   [attr.aria-expanded]="open()"
   [attr.aria-label]="'Notifications, ' + notifications.unreadCount() + ' unread'"
   (click)="open.update((v) => !v)"
@@ -48,7 +48,7 @@
           <li>
             <a
               class="flex items-start gap-2 px-3 py-2 font-body text-body-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
-              [routerLink]="['/pages', n.note_id, 'history']"
+              [routerLink]="['/pages', n.page_id, 'history']"
               [queryParams]="{ rev: n.revision_id }"
               (click)="openNotification(n.id)"
             >
@@ -57,7 +57,7 @@
                 [ngClass]="n.read ? 'bg-transparent' : 'bg-light-primary dark:bg-dark-primary'"
               ></span>
               <span class="min-w-0">
-                <strong>{{ n.actorName }}</strong> edited “{{ n.noteTitle }}”
+                <strong>{{ n.actorName }}</strong> edited “{{ n.pageTitle }}”
                 <span
                   class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
                 >

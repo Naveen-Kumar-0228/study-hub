@@ -232,7 +232,7 @@
     <h2 id="editor-title" class="font-title text-title-md">Editor</h2>
     <div class="mt-gutter-lg grid max-w-sm gap-1">
       <label for="editor-mode" class="font-label text-label-lg"
-        >Default view when opening a page</label
+        >Default editor layout</label
       >
       <select id="editor-mode" [class]="fieldOk" (change)="mode.set($any($event.target).value)">
         @for (m of editorModes; track m.value) {

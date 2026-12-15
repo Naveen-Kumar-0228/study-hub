@@ -49,13 +49,13 @@ export class Settings {
   protected readonly editorModes: { value: EditorModePref; label: string }[] = [
     { value: 'split', label: 'Split view (source and preview)' },
     { value: 'source', label: 'Markdown source' },
-    { value: 'read', label: 'Reading mode' },
   ];
 
   protected readonly shortcuts = (() => {
     const mod = /Mac|iPhone|iPad/i.test(navigator.userAgent) ? 'Cmd' : 'Ctrl';
     return [
       { action: 'Save page', keys: `${mod}+S` },
+      { action: 'Edit the page you are reading', keys: 'E' },
       { action: 'Toggle sidebar', keys: `${mod}+\\` },
       { action: 'Bold (in the editor)', keys: `${mod}+B` },
       { action: 'Italic (in the editor)', keys: `${mod}+I` },
@@ -64,8 +64,9 @@ export class Settings {
   })();
 
   protected readonly name = signal(this.auth.profile()?.username ?? '');
+  // The editor has two layouts now. An older "read" choice counts as Split.
   protected readonly mode = signal<EditorModePref>(
-    this.auth.profile()?.default_editor_mode ?? 'split',
+    this.auth.profile()?.default_editor_mode === 'source' ? 'source' : 'split',
   );
   protected readonly saving = signal(false);
   protected readonly saved = signal(false);
@@ -77,7 +78,7 @@ export class Settings {
   });
   protected readonly dirty = computed(() => {
     const p = this.auth.profile();
-    return !!p && (this.name().trim() !== p.username || this.mode() !== p.default_editor_mode);
+    return !!p && (this.name().trim() !== p.username || this.mode() !== (p.default_editor_mode === 'source' ? 'source' : 'split'));
   });
 
   // Profile picture

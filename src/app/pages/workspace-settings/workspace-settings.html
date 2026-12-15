@@ -156,7 +156,7 @@
           [attr.aria-checked]="workspace.workspace()?.allow_member_edit"
           [disabled]="!workspace.isOwner() || savingPerm()"
           [ngClass]="workspace.workspace()?.allow_member_edit ? trackOn : trackOff"
-          class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-transparent transition-colors duration-state-change disabled:opacity-50"
+          class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-transparent transition-colors duration-state-change after:absolute after:-inset-2 after:content-[''] disabled:opacity-50"
           (click)="togglePermission()"
         >
           <span

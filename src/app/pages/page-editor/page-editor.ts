@@ -1,47 +1,61 @@
 import { DatePipe, NgClass } from '@angular/common';
-import { Component, ChangeDetectionStrategy, OnInit, inject, signal, computed, HostListener } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  HostListener,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
-  lucideBookOpen,
+  lucideCheck,
   lucideChevronRight,
   lucideCode,
   lucideColumns2,
   lucideEllipsis,
+  lucideFolder,
   lucideHistory,
-  lucidePencil,
+  lucideLink2,
   lucideSave,
   lucideStar,
 } from '@ng-icons/lucide';
+import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { MarkdownEditor } from '../../components/markdown-editor/markdown-editor';
 import { HasUnsavedChanges } from '../../guards/unsaved.guard';
 import { AuthService } from '../../services/auth.service';
 import { ConflictError, PageService } from '../../services/page.service';
-import { EditorMode, ModeOption, Page, PageRow } from '../../utils/interface';
-import { relativeTime } from '../../shared/time';
-import { HlmResizableImports } from '@spartan-ng/helm/resizable';
-import { EditorToolbar } from '../../components/markdown-editor/editor-toolbar/editor-toolbar';
-import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { WorkspaceService } from '../../services/workspace.service';
+import { relativeTime } from '../../shared/time';
+import { EditorMode, ModeOption, Page, PageRow } from '../../utils/interface';
 
+interface FolderOption {
+  id: string | null;
+  label: string;
+}
 
+/** The writing view of a page. Reading happens on /pages/:id. */
 @Component({
-  imports: [DatePipe, NgClass, NgIcon, RouterLink, MarkdownEditor, HlmResizableImports, HlmDropdownMenuImports],
+  imports: [DatePipe, NgClass, NgIcon, RouterLink, MarkdownEditor, HlmDropdownMenuImports],
   selector: 'app-page-editor',
   styleUrl: './page-editor.css',
   templateUrl: './page-editor.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     provideIcons({
-      lucideBookOpen,
+      lucideCheck,
       lucideChevronRight,
       lucideCode,
       lucideColumns2,
-      lucideHistory,
-      lucidePencil,
-      lucideSave,
       lucideEllipsis,
-      lucideStar
+      lucideFolder,
+      lucideHistory,
+      lucideLink2,
+      lucideSave,
+      lucideStar,
     }),
   ],
 })
@@ -54,11 +68,12 @@ export class PageEditor implements OnInit, HasUnsavedChanges {
 
   private readonly id = this.route.snapshot.paramMap.get('id') ?? '';
   private leaving = false;
+  private noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
+  // Reading is its own page now, so the editor only has two layouts
   protected readonly modes: ModeOption[] = [
     { value: 'source', label: 'Source', icon: 'lucideCode' },
     { value: 'split', label: 'Split', icon: 'lucideColumns2' },
-    { value: 'read', label: 'Read', icon: 'lucideBookOpen' },
   ];
 
   protected readonly modeIdle =
@@ -71,35 +86,35 @@ export class PageEditor implements OnInit, HasUnsavedChanges {
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly notice = signal<string | null>(null);
   protected readonly conflict = signal(false);
-  protected readonly mode = signal<EditorMode>('split');
   protected readonly favorite = signal(false);
+
+  // Split needs room for two columns, so on phones and small tablets the editor is one column
+  private readonly desktop = signal(window.matchMedia('(min-width: 1024px)').matches);
+  // Your default from User Settings. An old "read" preference now means Split.
+  protected readonly mode = signal<EditorMode>(
+    this.auth.profile()?.default_editor_mode === 'source' ? 'source' : 'split',
+  );
 
   // The draft being typed
   protected readonly title = signal('');
   protected readonly body = signal('');
 
   protected readonly isOwner = computed(() => this.page()?.author_id === this.auth.user()?.id);
-  protected readonly canEdit = computed(() => this.isOwner() || (this.page()?.allow_edit ?? false));
-  protected readonly effectiveMode = computed<EditorMode>(() =>
-    this.canEdit() ? this.mode() : 'read',
+  protected readonly canEdit = computed(
+    () => this.workspace.canWrite() && (this.isOwner() || (this.page()?.allow_edit ?? false)),
   );
-  protected readonly readOnlyMessage = computed(() =>
-    this.workspace.canWrite()
-      ? `Read only. ${this.page()?.authorName} hasn't allowed edits on this page.`
-      : 'Read only. The workspace owner has turned off editing for members.',
+  protected readonly effectiveMode = computed<EditorMode>(() =>
+    this.desktop() ? this.mode() : 'source',
   );
   protected readonly dirty = computed(() => {
     const p = this.page();
     return !!p && (this.title() !== p.title || this.body() !== p.body);
   });
 
-  protected readonly permissionLabel = computed(() =>
-    !this.canEdit() ? 'Read only' : this.page()?.visibility === 'private' ? 'Private' : this.isOwner() ? 'Owner' : 'Shared · Can edit',
-  );
-
   protected readonly statusLabel = computed(() =>
-    this.saving() ? 'Saving...' : this.dirty() ? 'Unsaved changes' : 'Saved',
+    this.saving() ? 'Saving…' : this.dirty() ? 'Unsaved' : 'Saved',
   );
   protected readonly statusClass = computed(() =>
     this.dirty() || this.saving()
@@ -128,8 +143,41 @@ export class PageEditor implements OnInit, HasUnsavedChanges {
     return trail;
   });
 
+  /** Where this page can live: the top level or any folder, indented to show nesting. */
+  protected readonly folderOptions = computed<FolderOption[]>(() => {
+    const children = new Map<string | null, PageRow[]>();
+    for (const r of this.rows()) {
+      if (r.kind !== 'folder') continue;
+      const list = children.get(r.parent_id) ?? [];
+      list.push(r);
+      children.set(r.parent_id, list);
+    }
+    const out: FolderOption[] = [{ id: null, label: 'Top level' }];
+    const walk = (parent: string | null, depth: number): void => {
+      for (const f of (children.get(parent) ?? []).sort((a, b) => a.title.localeCompare(b.title))) {
+        out.push({ id: f.id, label: `${'\u2003'.repeat(depth)}${f.title}` });
+        walk(f.id, depth + 1);
+      }
+    };
+    walk(null, 0);
+    return out;
+  });
+
+  constructor() {
+    const query = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent): void => this.desktop.set(e.matches);
+    query.addEventListener('change', onChange);
+    inject(DestroyRef).onDestroy(() => query.removeEventListener('change', onChange));
+  }
+
   async ngOnInit(): Promise<void> {
     await this.reload();
+    // Anyone who can't edit this page belongs on the reading view
+    const p = this.page();
+    if (p && !this.canEdit()) {
+      this.leaving = true;
+      await this.router.navigate(['/pages', p.id], { replaceUrl: true });
+    }
   }
 
   hasUnsavedChanges(): boolean {
@@ -194,7 +242,18 @@ export class PageEditor implements OnInit, HasUnsavedChanges {
     }
   }
 
-   private async trackOpen(id: string): Promise<void> {
+  /** "Done": saves any changes, then goes to the reading view. Stays here if saving fails. */
+  protected async done(): Promise<void> {
+    const p = this.page();
+    if (!p) return;
+    if (this.dirty()) {
+      await this.save();
+      if (this.dirty()) return; // the error is already on screen
+    }
+    await this.router.navigate(['/pages', p.id]);
+  }
+
+  private async trackOpen(id: string): Promise<void> {
     try {
       await this.pages.recordView(id);
       this.favorite.set(await this.pages.isFavorite(id));
@@ -216,7 +275,30 @@ export class PageEditor implements OnInit, HasUnsavedChanges {
     }
   }
 
-   protected async moveToShared(): Promise<void> {
+  protected async changeFolder(parentId: string | null): Promise<void> {
+    const p = this.page();
+    if (!p || parentId === p.parent_id) return;
+    try {
+      await this.pages.move(p.id, parentId);
+      this.page.set({ ...p, parent_id: parentId });
+      this.say('Page moved');
+    } catch (e) {
+      this.error.set(e instanceof Error ? e.message : 'Could not move the page.');
+    }
+  }
+
+  protected async copyLink(): Promise<void> {
+    const p = this.page();
+    if (!p) return;
+    try {
+      await navigator.clipboard.writeText(`${location.origin}/pages/${p.id}`);
+      this.say('Link copied');
+    } catch {
+      this.say('Could not copy the link');
+    }
+  }
+
+  protected async moveToShared(): Promise<void> {
     const p = this.page();
     if (!p || !confirm('Share this note with everyone in the workspace? It will appear in All Pages.')) return;
     try {
@@ -227,12 +309,14 @@ export class PageEditor implements OnInit, HasUnsavedChanges {
     }
   }
 
-  protected async toggleAllowEdit(allow: boolean): Promise<void> {
+  protected async toggleAllowEdit(): Promise<void> {
     const p = this.page();
     if (!p) return;
+    const allow = !p.allow_edit;
     try {
       await this.pages.setAllowEdit(p.id, allow);
       this.page.set({ ...p, allow_edit: allow });
+      this.say(allow ? 'Others can now edit this page' : 'Only you can edit this page');
     } catch (e) {
       this.error.set(e instanceof Error ? e.message : 'Could not change the edit setting.');
     }
@@ -248,5 +332,11 @@ export class PageEditor implements OnInit, HasUnsavedChanges {
     } catch (e) {
       this.error.set(e instanceof Error ? e.message : 'Could not delete the page.');
     }
+  }
+
+  private say(message: string): void {
+    this.notice.set(message);
+    clearTimeout(this.noticeTimer);
+    this.noticeTimer = setTimeout(() => this.notice.set(null), 2500);
   }
 }

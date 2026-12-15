@@ -91,7 +91,6 @@
 .markdown li::marker { color: var(--md-muted); }
 
 /* Task lists: marked outputs <li><span class="task-box" data-checked="true">☑</span> text */
-.markdown ul:has(> li > .task-box, > li > p > .task-box) { list-style: none; }
 .markdown li:has(> .task-box, > p > .task-box) { list-style: none; margin-left: -1.5em; }
 .markdown .task-box { margin-right: 0.4em; color: var(--md-primary); font-size: 1.1em; }
 .markdown li:has(> .task-box[data-checked='true']) { color: var(--md-muted); }

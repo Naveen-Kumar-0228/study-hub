@@ -31,7 +31,7 @@
           >
         </div>
         <span
-          class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          class="hidden font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant sm:inline"
         >
           Markdown supported · <kbd class="font-mono text-mono-sm">{{ saveKeys }}</kbd> to save
         </span>
@@ -111,7 +111,7 @@
       </h2>
       <a
         routerLink="/favorites"
-        class="font-label text-label-md text-light-primary hover:underline dark:text-dark-primary"
+        class="-mr-2 inline-flex min-h-10 items-center px-2 font-label text-label-md text-light-primary hover:underline dark:text-dark-primary lg:min-h-0 lg:mr-0 lg:px-0"
         >View all</a
       >
     </div>
@@ -360,7 +360,7 @@
                 <li>
                   <a
                     [routerLink]="['/pages', q.id]"
-                    class="flex items-center justify-between gap-gutter-sm font-body text-body-sm text-light-on-surface hover:text-light-primary dark:text-dark-on-surface dark:hover:text-dark-primary"
+                    class="flex min-h-10 items-center justify-between gap-gutter-sm font-body text-body-sm text-light-on-surface hover:text-light-primary dark:text-dark-on-surface dark:hover:text-dark-primary lg:min-h-0"
                   >
                     <span class="truncate">{{ q.title }}</span>
                     <span

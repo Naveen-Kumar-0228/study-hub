@@ -354,3 +354,36 @@
     font-family: var(--font-display);
   }
 }
+
+/* ---------------------------------------------------------------
+ * 4. Touch screens
+ *    iOS Safari zooms the whole page when you focus text smaller than 16px,
+ *    and it never zooms back. These rules sit outside any layer on purpose,
+ *    so they beat the utility classes (text-body-md, text-mono-md ...).
+ * ------------------------------------------------------------- */
+@media (pointer: coarse) {
+  /* 16px is the minimum that stops the zoom; data-large-text marks inputs that are already bigger */
+  input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([data-large-text]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* The CodeMirror editor is a contenteditable, so it zooms the same way */
+  .cm-editor .cm-scroller .cm-content {
+    font-size: 16px;
+  }
+}
+
+/* Buttons and selects are at least 40px tall on touch screens, and icon-only buttons 40px wide.
+   Lives in the base layer, so a utility such as min-h-0, or data-compact, opts out. */
+@layer base {
+  @media (pointer: coarse) {
+    :where(button, select, [role='button']):not(.cm-editor *, [role='switch'], [data-compact]) {
+      min-height: 2.5rem;
+    }
+    :where(button:has(> ng-icon:only-child)):not(.cm-editor *, [data-compact]) {
+      min-width: 2.5rem;
+    }
+  }
+}

@@ -1,6 +1,4 @@
-<div
-  class="min-h-[60vh] rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl dark:border-dark-outline-variant dark:bg-dark-surface-container"
->
+<div [class]="variant() === 'boxed' ? boxedClass : 'min-h-24'">
   @if (source().trim()) {
     @if (renderError()) {
       <p class="text-destructive" role="alert">Preview error: {{ renderError() }}</p>

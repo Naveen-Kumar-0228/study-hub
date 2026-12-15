@@ -132,6 +132,11 @@ marked.use({
 })
 export class EditorPreview {
   readonly source = input('');
+  /** 'boxed' is the framed preview used beside the editor; 'plain' is page content for reading. */
+  readonly variant = input<'boxed' | 'plain'>('boxed');
+
+  protected readonly boxedClass =
+    'min-h-[60vh] rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg sm:p-gutter-xl dark:border-dark-outline-variant dark:bg-dark-surface-container';
 
   protected readonly html = signal<SafeHtml | string>('');
   protected readonly rendering = signal(false);

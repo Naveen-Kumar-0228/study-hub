@@ -1,157 +1,120 @@
 <div>
   @if (loading()) {
     <p
-      class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+      class="px-4 py-section font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+      role="status"
     >
       Loading...
     </p>
   } @else if (!page()) {
-    <p
-      class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
-    >
-      This page doesn't exist, or you don't have access to it.
-    </p>
-    <a
-      routerLink="/pages"
-      class="font-label text-label-lg text-light-primary underline dark:text-dark-primary"
-      >Back to All Pages</a
-    >
+    <div class="flex flex-col items-start gap-gutter-md px-4 py-section">
+      <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        {{ error() ?? "This page doesn't exist, or you don't have access to it." }}
+      </p>
+      <a
+        routerLink="/pages"
+        class="font-label text-label-lg text-light-primary underline dark:text-dark-primary"
+        >Back to All Pages</a
+      >
+    </div>
   } @else {
     @let p = page()!;
 
-    <!-- Breadcrumb, save status, view mode -->
+    <!-- Action bar: Done and save status on the left, tools on the right -->
     <div
-      class="h-10 flex items-center justify-between gap-gutter-sm px-gutter-lg overflow-x-auto sticky top-[49px] z-10 bg-light-surface dark:bg-dark-surface"
+      class="sticky top-14 z-10 border-b border-light-outline-variant bg-light-surface dark:border-dark-outline-variant dark:bg-dark-surface lg:top-[49px]"
     >
-      <div class="flex items-center gap-gutter-sm min-w-0 shrink-0">
-        <nav
-          aria-label="Breadcrumb"
-          class="flex items-center gap-1.5 text-light-on-surface-variant dark:text-dark-on-surface-variant"
-        >
-          <a
-            routerLink="/pages"
-            class="font-body text-body-sm hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"
-            >All Pages</a
+      <div class="flex h-12 items-center justify-between gap-2 px-3 sm:px-gutter-lg">
+        <div class="flex min-w-0 items-center gap-gutter-sm">
+          <button
+            type="button"
+            (click)="done()"
+            [disabled]="saving()"
+            title="Save and go back to reading"
+            class="inline-flex h-10 items-center gap-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container disabled:opacity-50 dark:border-dark-outline-variant dark:bg-dark-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container-high sm:h-8"
           >
-          @for (c of crumbs(); track c.id) {
-            <ng-icon name="lucideChevronRight" size="14" aria-hidden="true" class="shrink-0" />
-            <span
-              class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
-              >{{ c.title }}</span
-            >
-          }
-        </nav>
-        <span
-          class="inline-flex items-center gap-1.5 rounded-full px-gutter-sm py-0.5 font-label text-label-sm"
-          [ngClass]="statusClass()"
-          role="status"
-        >
-          <span class="size-1.5 rounded-full" [ngClass]="dotClass()"></span>
-          {{ statusLabel() }}
-        </span>
-        @if (p.visibility === 'private') {
+            <ng-icon name="lucideCheck" size="14" aria-hidden="true" />
+            Done
+          </button>
+
           <span
-            class="inline-flex items-center rounded-sm border border-light-primary px-gutter-sm py-0.5 font-label text-label-sm text-light-primary dark:border-dark-primary dark:text-dark-primary"
-            >Private quick note</span
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-gutter-sm py-0.5 font-label text-label-sm"
+            [ngClass]="statusClass()"
+            role="status"
           >
-        }
-        <span
-          id="last-edited-text"
-          class="hidden 2xl:inline font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums"
-          >Edited {{ editedAgo() }}
-          @if (p.editorName) {
-            by {{ p.editorName }}
-          }
-        </span>
-      </div>
+            <span class="size-1.5 rounded-full" [ngClass]="dotClass()"></span>
+            {{ statusLabel() }}
+          </span>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        @if (isOwner() && canEdit() && p.visibility === 'shared') {
-          <label
-            for="page-editable-checkbox"
-            class="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container cursor-pointer select-none"
-          >
-            <input
-              id="page-editable-checkbox"
-              type="checkbox"
-              [checked]="p.allow_edit"
-              (change)="toggleAllowEdit($any($event.target).checked)"
-              class="w-3.5 h-3.5 rounded-sm border-light-outline-variant dark:border-dark-outline-variant text-light-primary focus:ring-2 focus:ring-light-primary focus:ring-offset-0"
-            />
+          @if (p.visibility === 'private') {
             <span
-              data-design-text-token="label-md"
-              class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
-              >Editable</span
+              class="hidden items-center rounded-sm border border-light-primary px-gutter-sm py-0.5 font-label text-label-sm text-light-primary dark:border-dark-primary dark:text-dark-primary sm:inline-flex"
+              >Private quick note</span
             >
-          </label>
-        }
-
-        <span
-          class="hidden items-center gap-1 rounded-sm border border-light-outline-variant bg-light-surface-container px-gutter-sm py-1 font-label text-label-sm text-light-on-surface-variant dark:border-dark-outline-variant dark:bg-dark-surface-container dark:text-dark-on-surface-variant md:inline-flex"
-        >
-          <ng-icon name="lucidePencil" size="12" aria-hidden="true" />
-          {{ permissionLabel() }}
-        </span>
-
-        <div>
-          @if (canEdit()) {
-            <div
-              role="group"
-              aria-label="Editor modes"
-              class="inline-flex items-center gap-gutter-sm py-0.5 rounded border border-light-outline-variant bg-light-surface-container p-gutter-xs dark:border-dark-outline-variant dark:bg-dark-surface-container"
-            >
-              @for (m of modes; track m.value) {
-                <button
-                  type="button"
-                  [attr.aria-pressed]="mode() === m.value"
-                  [ngClass]="mode() === m.value ? modeActive : modeIdle"
-                  class="inline-flex items-center py-0.5 gap-1 rounded-sm border px-gutter-sm font-label text-label-md transition-colors duration-state-change"
-                  (click)="mode.set(m.value)"
-                >
-                  <ng-icon [name]="m.icon" size="14" aria-hidden="true" />
-                  {{ m.label }}
-                </button>
-              }
-            </div>
           }
+          <span
+            class="hidden font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant 2xl:inline"
+            >Edited {{ editedAgo() }}
+            @if (p.editorName) {
+              by {{ p.editorName }}
+            }
+          </span>
         </div>
 
-        @if (canEdit()) {
+        <div class="flex shrink-0 items-center gap-1">
+          <div
+            role="group"
+            aria-label="Editor layout"
+            class="hidden items-center gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container p-gutter-xs dark:border-dark-outline-variant dark:bg-dark-surface-container lg:inline-flex"
+          >
+            @for (m of modes; track m.value) {
+              <button
+                type="button"
+                [attr.aria-pressed]="mode() === m.value"
+                [ngClass]="mode() === m.value ? modeActive : modeIdle"
+                class="inline-flex items-center gap-1 rounded-sm border px-gutter-sm py-0.5 font-label text-label-md transition-colors duration-state-change"
+                (click)="mode.set(m.value)"
+              >
+                <ng-icon [name]="m.icon" size="14" aria-hidden="true" />
+                {{ m.label }}
+              </button>
+            }
+          </div>
+
+          <button
+            type="button"
+            [attr.aria-pressed]="favorite()"
+            [attr.aria-label]="favorite() ? 'Remove from favorites' : 'Add to favorites'"
+            [attr.title]="favorite() ? 'Remove from favorites' : 'Add to favorites'"
+            (click)="toggleFavorite()"
+            class="hidden size-8 items-center justify-center rounded-sm text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container md:inline-flex"
+          >
+            <ng-icon
+              name="lucideStar"
+              size="16"
+              [class]="favorite() ? 'text-light-primary dark:text-dark-primary [&_svg]:fill-current' : ''"
+            />
+          </button>
+
+          <a
+            [routerLink]="['/pages', p.id, 'history']"
+            aria-label="Version history"
+            title="Version history"
+            class="hidden size-8 items-center justify-center rounded-sm text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container md:inline-flex"
+          >
+            <ng-icon name="lucideHistory" size="16" />
+          </a>
+
           <button
             id="save-page-btn"
             type="button"
             [disabled]="!dirty() || saving()"
             (click)="save()"
-            title="Ctrl+S"
-            class="inline-flex items-center justify-center gap-1.5 h-7 px-gutter-md rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change disabled:bg-gray-300 disabled:text-gray-800"
+            title="Save (Ctrl+S)"
+            class="inline-flex h-10 items-center justify-center gap-1.5 rounded bg-light-primary px-gutter-md font-label text-label-lg text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 disabled:bg-light-surface-container-highest disabled:text-light-on-surface-variant dark:bg-dark-primary dark:text-dark-on-primary dark:disabled:bg-dark-surface-container-highest dark:disabled:text-dark-on-surface-variant sm:h-8"
           >
-            <ng-icon name="lucideSave" size="14" />
-            <span id="save-btn-label" data-design-text-token="label-md">{{
-              saving() ? 'Saving...' : 'Save'
-            }}</span>
-          </button>
-        }
-
-        <div class="flex items-center gap-0.5">
-          <button
-            type="button"
-            aria-label="Favorite page"
-            [attr.aria-pressed]="favorite()"
-            [attr.aria-label]="favorite() ? 'Remove from favorites' : 'Add to favorites'"
-            [attr.title]="favorite() ? 'Remove from favorites' : 'Add to favorites'"
-            (click)="toggleFavorite()"
-            class="inline-flex items-center justify-center w-7 h-7 rounded-sm text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change cursor-pointer"
-          >
-            <ng-icon name="lucideStar" size="14" [ngClass]="favorite() ? 'text-light-primary dark:text-dark-primary [&_svg]:fill-current' : ''" />
-          </button>
-
-          <button
-            type="button"
-            aria-label="More page actions"
-            [routerLink]="['/pages', p.id, 'history']"
-            class="inline-flex items-center justify-center w-7 h-7 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface transition-colors duration-state-change"
-          >
-            <ng-icon name="lucideHistory" size="14" />
+            <ng-icon name="lucideSave" size="14" aria-hidden="true" />
+            <span id="save-btn-label">{{ saving() ? 'Saving…' : 'Save' }}</span>
           </button>
 
           <button
@@ -159,71 +122,78 @@
             aria-label="More page actions"
             [hlmDropdownMenuTrigger]="menu"
             align="end"
-            class="inline-flex items-center justify-center w-7 h-7 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface transition-colors duration-state-change"
+            class="inline-flex size-10 items-center justify-center rounded-sm text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container sm:size-8"
           >
-            <ng-icon name="lucideEllipsis" size="14" />
+            <ng-icon name="lucideEllipsis" size="16" />
           </button>
         </div>
       </div>
     </div>
 
-    <div class="px-gutter-lg sm:px-gutter-xl py-section mx-auto flex flex-col gap-gutter-lg">
+    <div class="mx-auto flex flex-col gap-gutter-lg px-4 py-5 sm:px-gutter-xl sm:py-section">
       <div class="flex flex-col gap-gutter-md">
-        <h1 class="sr-only">Create new page</h1>
+        <nav
+          aria-label="Breadcrumb"
+          class="flex flex-wrap items-center gap-1.5 text-light-on-surface-variant dark:text-dark-on-surface-variant"
+        >
+          <a
+            routerLink="/pages"
+            class="inline-flex min-h-10 items-center font-body text-body-sm transition-colors hover:text-light-on-surface dark:hover:text-dark-on-surface sm:min-h-0"
+            >All Pages</a
+          >
+          @for (c of crumbs(); track c.id) {
+            <ng-icon name="lucideChevronRight" size="14" aria-hidden="true" class="shrink-0" />
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">{{
+              c.title
+            }}</span>
+          }
+        </nav>
+
+        <h1 class="sr-only">Editing {{ title() || 'Untitled page' }}</h1>
         <input
           id="new-page-title"
           type="text"
+          data-large-text
           placeholder="Untitled page"
           aria-label="Page title"
-          class="w-full bg-transparent border-0 p-0 font-display text-display-lg-mobile sm:text-display-lg text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline focus:outline-none focus:ring-0"
+          class="w-full border-0 bg-transparent p-0 font-display text-display-lg-mobile text-light-on-surface placeholder:text-light-outline focus:outline-none focus:ring-0 dark:text-dark-on-surface sm:text-display-lg"
           [value]="title()"
-          [readOnly]="!canEdit()"
           (input)="title.set($any($event.target).value)"
         />
 
-        <div class="flex flex-wrap items-center gap-gutter-sm">
-          <div class="flex-1 flex flex-wrap items-center gap-gutter-sm">
-            <label
-              class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md"
-            >
-              <i data-lucide="folder" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
-              <span class="sr-only">Destination folder</span>
-              <select
-                aria-label="Destination folder"
-                class="bg-transparent border-0 p-0 pr-5 font-label text-label-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-0"
-              >
-                <option value="root">Workspace Pages (Root)</option>
-                <option value="architecture">Architecture</option>
-                <option value="product-specs">Product Specs</option>
-              </select>
-            </label>
-            <button
-              type="button"
-              class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-md transition-colors"
-            >
-              <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
-              <span data-design-text-token="label-md">Add tag</span>
-            </button>
-          </div>
-          <p
-            class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-right"
+        <div class="flex flex-wrap items-center gap-x-gutter-md gap-y-gutter-sm">
+          <label
+            class="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-sm border border-light-outline-variant bg-light-surface-container-low px-gutter-sm font-label text-label-md text-light-on-surface-variant dark:border-dark-outline-variant dark:bg-dark-surface-container dark:text-dark-on-surface-variant sm:min-h-8"
           >
+            <ng-icon name="lucideFolder" size="14" class="shrink-0" aria-hidden="true" />
+            @if (p.visibility === 'private') {
+              <span>Private note (top level)</span>
+            } @else {
+              <span class="sr-only">Folder</span>
+              <select
+                aria-label="Folder"
+                class="min-w-0 max-w-[60vw] truncate border-0 bg-transparent p-0 pr-5 font-label text-label-md text-light-on-surface focus:outline-none focus:ring-0 dark:text-dark-on-surface"
+                (change)="changeFolder($any($event.target).value || null)"
+              >
+                @for (o of folderOptions(); track o.id) {
+                  <option [value]="o.id ?? ''" [selected]="o.id === p.parent_id">{{ o.label }}</option>
+                }
+              </select>
+            }
+          </label>
+          <p class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
             by {{ p.authorName }} · created {{ p.created_at | date: 'mediumDate' }}
           </p>
         </div>
       </div>
 
-      @if (canEdit() && !isOwner()) {
+      @if (!isOwner()) {
         <p
           class="rounded-md border border-light-outline-variant bg-light-surface-container p-gutter-md font-body text-body-sm dark:border-dark-outline-variant dark:bg-dark-surface-container"
         >
           You're editing {{ p.authorName }}'s page. They'll be notified when you save.
         </p>
-       } @else if (!canEdit()) {
-          <p class="rounded-md border border-light-outline-variant bg-light-surface-container p-gutter-md font-body text-body-sm dark:border-dark-outline-variant dark:bg-dark-surface-container">
-            {{ readOnlyMessage() }}
-          </p>
-        }
+      }
 
       <!-- Editor -->
       <app-markdown-editor [(value)]="body" [readOnly]="!canEdit()" [mode]="effectiveMode()" />
@@ -234,7 +204,7 @@
           @if (conflict()) {
             <button
               type="button"
-              class="mt-gutter-sm rounded border border-light-outline-variant px-gutter-md py-1.5 font-label text-label-lg text-light-on-surface hover:bg-light-surface-container dark:border-dark-outline-variant dark:text-dark-on-surface dark:hover:bg-dark-surface-container"
+              class="mt-gutter-sm inline-flex min-h-10 items-center rounded border border-light-outline-variant px-gutter-md font-label text-label-lg text-light-on-surface hover:bg-light-surface-container dark:border-dark-outline-variant dark:text-dark-on-surface dark:hover:bg-dark-surface-container"
               (click)="reload()"
             >
               Load the latest version (discards your changes)
@@ -244,45 +214,78 @@
       }
 
       @if (isOwner() && canEdit() && p.visibility === 'private') {
-            <button
-              type="button"
-              class="rounded border border-light-outline-variant px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface hover:bg-light-surface-container dark:border-dark-outline-variant dark:text-dark-on-surface dark:hover:bg-dark-surface-container-high"
-              (click)="moveToShared()"
-            >
-              Move to shared pages
-            </button>
-          }
+        <button
+          type="button"
+          class="inline-flex min-h-10 w-fit items-center rounded border border-light-outline-variant px-gutter-md font-label text-label-lg text-light-on-surface hover:bg-light-surface-container dark:border-dark-outline-variant dark:text-dark-on-surface dark:hover:bg-dark-surface-container-high"
+          (click)="moveToShared()"
+        >
+          Move to shared pages
+        </button>
+      }
     </div>
   }
 </div>
 
-<ng-template #menu let-r>
-  <hlm-dropdown-menu class="rounded-sm">
+@if (notice()) {
+  <div
+    role="status"
+    class="pointer-events-none fixed inset-x-0 bottom-6 z-50 mx-auto w-fit max-w-[calc(100vw-2rem)] rounded-md bg-light-inverse-surface px-gutter-lg py-gutter-sm font-label text-label-lg text-light-inverse-on-surface shadow-lg dark:bg-dark-inverse-surface dark:text-dark-inverse-on-surface"
+  >
+    {{ notice() }}
+  </div>
+}
+
+<ng-template #menu>
+  <hlm-dropdown-menu class="min-w-48 rounded-sm">
     <hlm-dropdown-menu-group>
-      <!-- <button
-        hlmDropdownMenuItem
-        (click)="startRename(r)"
-        class="w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-left font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors"
-      >
-        Rename
-      </button> -->
+      @if (page(); as p) {
+        <button
+          hlmDropdownMenuItem
+          class="flex min-h-10 w-full items-center gap-gutter-sm font-label text-label-md md:hidden"
+          (click)="toggleFavorite()"
+        >
+          <ng-icon name="lucideStar" size="14" aria-hidden="true" />
+          {{ favorite() ? 'Remove from favorites' : 'Add to favorites' }}
+        </button>
+        <a
+          hlmDropdownMenuItem
+          [routerLink]="['/pages', p.id, 'history']"
+          class="flex min-h-10 w-full items-center gap-gutter-sm font-label text-label-md md:hidden"
+        >
+          <ng-icon name="lucideHistory" size="14" aria-hidden="true" /> Version history
+        </a>
+      }
       <button
         hlmDropdownMenuItem
-        class="w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-left font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors"
+        class="flex min-h-10 w-full items-center gap-gutter-sm font-label text-label-md"
+        (click)="copyLink()"
       >
-        Copy URL
+        <ng-icon name="lucideLink2" size="14" aria-hidden="true" /> Copy link
       </button>
     </hlm-dropdown-menu-group>
+
     @if (isOwner() && canEdit()) {
       <hlm-dropdown-menu-separator />
       <hlm-dropdown-menu-group>
+        @if (page()?.visibility === 'shared') {
+          <button
+            hlmDropdownMenuItem
+            class="flex min-h-10 w-full items-center justify-between gap-gutter-md font-label text-label-md"
+            (click)="toggleAllowEdit()"
+          >
+            <span>Others can edit</span>
+            <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">{{
+              page()?.allow_edit ? 'On' : 'Off'
+            }}</span>
+          </button>
+        }
         <button
           hlmDropdownMenuItem
           variant="destructive"
+          class="flex min-h-10 w-full items-center font-label text-label-md text-light-error"
           (click)="remove()"
-          class="w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-left font-label text-label-md text-light-error hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors cursor-pointer"
         >
-          Delete
+          {{ page()?.visibility === 'private' ? 'Delete note' : 'Delete page' }}
         </button>
       </hlm-dropdown-menu-group>
     }
