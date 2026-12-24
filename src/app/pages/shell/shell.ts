@@ -13,9 +13,10 @@ import { NotificationsService } from '../../services/notifications.service';
 import { Header } from '../../components/header/header';
 import { Sidebar } from '../../components/sidebar/sidebar';
 import { WorkspaceService } from '../../services/workspace.service';
+import { ContextualPanel } from '../../components/contextual-panel/contextual-panel';
 
 @Component({
-  imports: [RouterOutlet, Sidebar, Header],
+  imports: [RouterOutlet, Sidebar, Header, ContextualPanel],
   selector: 'app-shell',
   styleUrl: './shell.css',
   templateUrl: './shell.html',
@@ -24,7 +25,7 @@ import { WorkspaceService } from '../../services/workspace.service';
 export class Shell implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly notifications = inject(NotificationsService);
-  private readonly layout = inject(LayoutService);
+  protected readonly layout = inject(LayoutService);
   private readonly workspace = inject(WorkspaceService);
 
   ngOnInit(): void {

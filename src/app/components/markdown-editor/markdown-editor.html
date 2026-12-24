@@ -6,6 +6,7 @@
       [headingLabel]="commands.headingLabel()"
       (format)="commands.format($event)"
       (linkRequested)="openLinkDialog()"
+      (pageLinkRequested)="commands.insertPageLink()"
     />
   }
 
@@ -20,7 +21,7 @@
 
     @if (mode() !== 'source') {
       <hlm-resizable-panel defaultSize="50">
-        <app-editor-preview class="md-editor__preview" [source]="value()" />
+        <app-editor-preview class="md-editor__preview" [source]="value()" [resolver]="resolver()" />
       </hlm-resizable-panel>
     }
   </hlm-resizable-group>

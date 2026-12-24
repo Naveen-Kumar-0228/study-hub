@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBold,
+  lucideBrackets,
   lucideCode,
   lucideItalic,
   lucideLink2,
@@ -25,6 +26,7 @@ import { FormatAction, ToolbarButton } from '../../../utils/interface';
   providers: [
     provideIcons({
       lucideBold,
+      lucideBrackets,
       lucideCode,
       lucideItalic,
       lucideLink2,
@@ -42,6 +44,7 @@ export class EditorToolbar {
   readonly headingLabel = input('Text');
   readonly format = output<FormatAction>();
   readonly linkRequested = output<void>();
+  readonly pageLinkRequested = output<void>();
 
   protected readonly groups: ToolbarButton[][] = [
     [
@@ -50,6 +53,7 @@ export class EditorToolbar {
       { action: 'strike', label: 'Strikethrough', icon: 'lucideStrikethrough' },
       { action: 'code', label: 'Inline code', icon: 'lucideCode' },
       { action: 'link', label: 'Insert link (Ctrl+K)', icon: 'lucideLink2' },
+      { action: 'pagelink', label: 'Link to a page ([[ )', icon: 'lucideBrackets' },
     ],
     [
       { action: 'ul', label: 'Bulleted list', icon: 'lucideList' },
@@ -65,6 +69,7 @@ export class EditorToolbar {
 
   protected press(button: ToolbarButton): void {
     if (button.action === 'link') this.linkRequested.emit();
+    else if (button.action === 'pagelink') this.pageLinkRequested.emit();
     else this.format.emit(button.action);
   }
 }

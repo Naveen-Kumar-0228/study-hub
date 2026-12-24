@@ -34,7 +34,9 @@
     </button>
   </div>
 
-  @if (visible().length === 0) {
+  @if (svc.loading()) {
+    <app-loading-shimmer class="mt-4" label="Loading notifications..." />
+  } @else if (visible().length === 0) {
     <div class="mt-4 rounded-lg border border-dashed border-border p-8 text-center">
       <p class="text-sm text-muted-foreground">
         {{
@@ -50,7 +52,7 @@
         <li>
           <a
             class="flex items-start gap-3 rounded-lg border border-border bg-card p-4 text-card-foreground hover:bg-accent"
-            [routerLink]="['/pages', n.note_id, 'history']"
+            [routerLink]="['/pages', n.page_id, 'history']"
             [queryParams]="{ rev: n.revision_id }"
             (click)="svc.markRead(n.id)"
           >
@@ -60,7 +62,7 @@
               [attr.aria-label]="n.read ? null : 'Unread'"
             ></span>
             <span class="min-w-0 text-sm">
-              <strong>{{ n.actorName }}</strong> edited “{{ n.noteTitle }}”
+              <strong>{{ n.actorName }}</strong> edited “{{ n.pageTitle }}”
               <span class="mt-1 block text-xs text-muted-foreground">{{
                 n.created_at | date: 'medium'
               }}</span>

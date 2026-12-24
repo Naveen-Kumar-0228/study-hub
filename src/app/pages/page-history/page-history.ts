@@ -1,10 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, computed, inject, OnDestroy, signal, TemplateRef, viewChild } from '@angular/core';
 import { Block, Page, Revision } from '../../utils/interface';
 import { diffLines } from 'diff';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { PageService } from '../../services/page.service';
 import { AuthService } from '../../services/auth.service';
+import { LayoutService } from '../../services/layout.service';
+import { ContextualPanelService } from '../../services/contextual-panel.service';
+import { LoadingShimmer } from '../../components/loading-shimmer/loading-shimmer';
 
 const CONTEXT_LINES = 3;
 
@@ -29,17 +32,19 @@ function buildBlocks(before: string, after: string): Block[] {
 }
 
 @Component({
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, LoadingShimmer],
   selector: 'app-page-history',
   styleUrl: './page-history.css',
   templateUrl: './page-history.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PageHistory {
+export class PageHistory implements AfterViewInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly pages = inject(PageService);
   private readonly auth = inject(AuthService);
+  private readonly layout = inject(LayoutService);
+  private readonly contextualPanel = inject(ContextualPanelService);
 
   protected readonly id = this.route.snapshot.paramMap.get('id') ?? '';
 
@@ -54,6 +59,8 @@ export class PageHistory {
   protected readonly loading = signal(true);
   protected readonly restoring = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  private readonly historyPanel = viewChild<TemplateRef<any>>('historyPanel');
 
   private readonly selectedIndex = computed(() =>
     this.revisions().findIndex((r) => r.id === this.selectedId()),
@@ -134,5 +141,16 @@ export class PageHistory {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  ngAfterViewInit(): void {
+    this.layout.isContextualPanelVisible.set(true);
+    const panel = this.historyPanel();
+    if (panel) this.contextualPanel.setContent(panel);
+  }
+
+  ngOnDestroy(): void {
+    this.layout.isContextualPanelVisible.set(false);
+    this.contextualPanel.clearContent();
   }
 }

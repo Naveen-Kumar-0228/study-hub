@@ -4,9 +4,10 @@ import { DatePipe, NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBell } from '@ng-icons/lucide';
+import { LoadingShimmer } from '../loading-shimmer/loading-shimmer';
 
 @Component({
-  imports: [DatePipe, NgClass, RouterLink, NgIcon],
+  imports: [DatePipe, NgClass, RouterLink, NgIcon, LoadingShimmer],
   selector: 'app-notification-bell',
   styleUrl: './notification-bell.css',
   templateUrl: './notification-bell.html',

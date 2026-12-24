@@ -16,6 +16,7 @@ import { languages } from '@codemirror/language-data';
 import { Extension } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { tags as t } from '@lezer/highlight';
+import { wikiLinkCompletions } from './wiki-links.extention';
 
 /**
  * Markdown (with GitHub-style tables, strikethrough and task lists)
@@ -192,6 +193,9 @@ const alertVariants = [
 ];
 
 const markdownCompletions = (context: CompletionContext): CompletionResult | null => {
+  // Inside [[ ... ]] a "/" is part of a folder path, not a slash command
+  if (context.matchBefore(/\[\[[^[\]\n]*$/)) return null;
+
   const slash = context.matchBefore(/\/[\w-]*$/);
   if (slash) {
     const commands = [
@@ -269,7 +273,7 @@ export function markdownSupport(): Extension {
     syntaxHighlighting(highlightStyle),
     autocompletion({
       activateOnTyping: true,
-      override: [markdownCompletions],
+      override: [wikiLinkCompletions, markdownCompletions],
     }),
     keymap.of([
       ...completionKeymap,
@@ -297,6 +301,19 @@ export const editorTheme: Extension = EditorView.theme({
       background: 'color-mix(in oklab, var(--primary) 22%, transparent)',
     },
   '.cm-activeLine': { backgroundColor: 'transparent' },
+  // Page links: [[Page Title]]
+  '.cm-wikilink': {
+    color: 'var(--primary)',
+    textDecoration: 'underline',
+    textDecorationColor: 'color-mix(in oklab, var(--primary) 45%, transparent)',
+    textUnderlineOffset: '3px',
+  },
+  '.cm-wikilink-missing': {
+    color: 'var(--muted-foreground)',
+    textDecorationStyle: 'dashed',
+    textDecorationColor: 'var(--muted-foreground)',
+  },
+  '.cm-completionIcon-page::after': { content: "'↗'" },
   '.cm-tooltip': {
     backgroundColor: 'var(--popover)',
     color: 'var(--popover-foreground)',
@@ -304,14 +321,25 @@ export const editorTheme: Extension = EditorView.theme({
     borderRadius: 'var(--radius-sm)',
   },
   '.cm-tooltip.cm-tooltip-autocomplete': {
+    // A very long page title is cut off instead of stretching the list across the screen
+    maxWidth: 'min(32rem, calc(100vw - 1rem))',
     '& > ul': { fontFamily: 'var(--font-mono)', fontSize: '12px' },
     '& > ul > li': {
       display: 'flex',
       alignItems: 'center',
       padding: '4px 8px',
     },
-    '& > ul > li > *:last-child': {
+    // The folder / shortcut text sits on the right; the name never does, even when there is no folder
+    '& > ul > li > .cm-completionDetail': {
       marginLeft: 'auto',
+      paddingLeft: '12px',
+      flexShrink: 0,
+    },
+    '& > ul > li > .cm-completionLabel': {
+      minWidth: 0,
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
     },
     '& > ul > li[aria-selected]': {
       backgroundColor: 'var(--primary)',

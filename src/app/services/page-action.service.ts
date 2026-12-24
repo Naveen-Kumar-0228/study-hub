@@ -19,7 +19,7 @@ export class PageActionService {
     this.busy.set(true);
     try {
       const id = await this.pages.create('page', parentId, 'Untitled');
-      await this.router.navigate(['/pages', id]);
+      await this.router.navigate(['/pages', id, 'edit']);
     } catch (e) {
       alert(e instanceof Error ? e.message : 'Could not create the page.');
     } finally {

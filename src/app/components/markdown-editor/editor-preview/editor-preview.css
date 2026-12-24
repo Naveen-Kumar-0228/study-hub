@@ -16,7 +16,8 @@
   --md-primary-soft: #efedff;
   --md-inline-code-bg: #f2f2f6;
   --md-mark: #fff1a8;
-
+  --md-scrollbar-thumb: #c1c1c1;
+  --md-scrollbar-track: #f1f1f1;
   color: var(--md-text);
   font-family: Inter, system-ui, sans-serif;
   font-size: 16px;
@@ -33,6 +34,8 @@
   --md-primary-soft: #26234a;
   --md-inline-code-bg: #26262e;
   --md-mark: #5c4b00;
+  --md-scrollbar-thumb: #4b4b4b;
+  --md-scrollbar-track: #1a1a1f;
 }
 
 .dark .markdown {
@@ -91,7 +94,6 @@
 .markdown li::marker { color: var(--md-muted); }
 
 /* Task lists: marked outputs <li><span class="task-box" data-checked="true">☑</span> text */
-.markdown ul:has(> li > .task-box, > li > p > .task-box) { list-style: none; }
 .markdown li:has(> .task-box, > p > .task-box) { list-style: none; margin-left: -1.5em; }
 .markdown .task-box { margin-right: 0.4em; color: var(--md-primary); font-size: 1.1em; }
 .markdown li:has(> .task-box[data-checked='true']) { color: var(--md-muted); }
@@ -150,6 +152,8 @@
   overflow-x: auto;
   line-height: 1.55;
   tab-size: 2;
+  scrollbar-width: thin;
+  scrollbar-color: var(--md-scrollbar-thumb) var(--md-scrollbar-track);
 }
 .markdown pre code { background: none; padding: 0; color: inherit; }
 .markdown .shiki span { color: var(--shiki-light); }
@@ -160,6 +164,73 @@
   border-radius: 4px;
   padding: 0.1em 0.4em;
   background: var(--md-surface);
+}
+.markdown .code-block {
+  margin: 1.25em 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--md-code-bg);
+  color: var(--md-code-text);
+  border: 1px solid var(--md-border);
+}
+.markdown .code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.35em 0.5em 0.35em 1.25em;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--md-muted);
+  background: color-mix(in srgb, var(--md-code-text) 6%, var(--md-code-bg));
+  border-bottom: 1px solid var(--md-border);
+}
+.markdown .code-lang {
+  font-family: 'Fira Code', ui-monospace, monospace;
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+}
+.markdown .code-copy {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0.2em 0.6em;
+  cursor: pointer;
+}
+.markdown .code-copy:hover {
+  color: var(--md-text);
+  background: color-mix(in srgb, var(--md-code-text) 10%, transparent);
+}
+.markdown .code-copy:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 1px;
+}
+.markdown .code-copy[data-state='copied'] { color: #15803d; }
+.markdown .code-copy[data-state='failed'] { color: #b91c1c; }
+.dark .markdown .code-copy[data-state='copied'] { color: #4ade80; }
+.dark .markdown .code-copy[data-state='failed'] { color: #f87171; }
+
+.markdown pre {
+  margin: 0;
+  padding: 1em 1.25em;
+  background: transparent;
+  color: inherit;
+  border-radius: 0;
+  overflow-x: auto;
+  line-height: 1.55;
+  tab-size: 2;
+  scrollbar-width: thin;
+  scrollbar-color: var(--md-scrollbar-thumb) var(--md-scrollbar-track);
+}
+.markdown pre code { background: none; padding: 0; color: inherit; }
+@media print {
+  .markdown { max-width: none; color: #000; }
+  .markdown .code-block { background: #f4f4f6; color: #000; border-color: #ddd; }
+  .markdown .code-header { background: #eaeaee; color: #000; }
+  .markdown .code-copy { display: none; }
+  .markdown pre { white-space: pre-wrap; }
 }
 
 /* Tables: wrap in <div class="table-scroll"> with a custom renderer for mobile scroll */
@@ -202,4 +273,21 @@
 @media print {
   .markdown { max-width: none; color: #000; }
   .markdown pre { background: #f4f4f6; color: #000; border: 1px solid #ddd; white-space: pre-wrap; }
+}
+
+/* Page links: [[Page Title]] */
+.markdown a.wikilink {
+  color: var(--md-primary);
+  background: var(--md-primary-soft);
+  padding: 0.05em 0.35em;
+  border-radius: 0.3em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.markdown a.wikilink:hover { text-decoration: underline; }
+/* A link to a page that doesn't exist (yet) */
+.markdown .wikilink-missing {
+  color: var(--md-muted);
+  border-bottom: 1px dashed currentColor;
+  cursor: help;
 }

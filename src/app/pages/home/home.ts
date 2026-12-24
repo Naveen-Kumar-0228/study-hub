@@ -8,9 +8,10 @@ import { relativeTime } from '../../shared/time';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideFileText, lucideStar, lucideZap } from '@ng-icons/lucide';
 import { Avatar } from '../../components/avatar/avatar';
+import { LoadingShimmer } from '../../components/loading-shimmer/loading-shimmer';
 
 @Component({
-  imports: [NgIcon, RouterLink, Avatar],
+  imports: [NgIcon, RouterLink, Avatar, LoadingShimmer],
   selector: 'app-home',
   styleUrl: './home.css',
   templateUrl: './home.html',
@@ -38,6 +39,7 @@ export class Home {
   protected readonly edited = signal<RecentEdit[]>([]);
   protected readonly activity = signal<ActivityItem[]>([]);
   protected readonly quickNotes = signal<QuickNote[]>([]);
+  protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
 
   // Quick capture
@@ -77,6 +79,7 @@ export class Home {
 
     const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
     this.loadError.set(failed ? String(failed.reason?.message ?? failed.reason) : null);
+    this.loading.set(false);
   }
 
   protected ago(iso: string): string {
@@ -109,7 +112,7 @@ export class Home {
       this.text.set('');
       this.lastSaved.set(note);
       if (openAfter) {
-        await this.router.navigate(['/pages', note.id]);
+        await this.router.navigate(['/pages', note.id, 'edit']);
       } else {
         this.quickNotes.set(await this.home.quickNotes());
       }

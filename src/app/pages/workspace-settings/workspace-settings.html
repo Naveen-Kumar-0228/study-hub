@@ -10,7 +10,11 @@
     </p>
   </div>
 
-  @if (!workspace.workspace()) {
+  @if (loading()) {
+    <app-loading-shimmer variant="cards" label="Loading workspace settings..." />
+  } @else if (loadError()) {
+    <p role="alert" class="font-body text-body-sm text-light-error dark:text-dark-error">{{ loadError() }}</p>
+  } @else if (!workspace.workspace()) {
     <p
       class="rounded-md border border-light-outline-variant bg-light-surface-container p-gutter-md font-body text-body-sm dark:border-dark-outline-variant dark:bg-dark-surface-container"
     >
@@ -156,7 +160,7 @@
           [attr.aria-checked]="workspace.workspace()?.allow_member_edit"
           [disabled]="!workspace.isOwner() || savingPerm()"
           [ngClass]="workspace.workspace()?.allow_member_edit ? trackOn : trackOff"
-          class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-transparent transition-colors duration-state-change disabled:opacity-50"
+          class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-transparent transition-colors duration-state-change after:absolute after:-inset-2 after:content-[''] disabled:opacity-50"
           (click)="togglePermission()"
         >
           <span

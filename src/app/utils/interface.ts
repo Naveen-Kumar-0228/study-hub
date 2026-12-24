@@ -39,6 +39,7 @@ export interface PageRow {
   kind: PageKind;
   title: string;
   allow_edit: boolean;
+  visibility: Visibility;
   author_id: string;
   authorName: string;
   authorAvatar: string | null;
@@ -48,7 +49,6 @@ export interface PageRow {
 
 export interface Page extends PageRow {
   body: string;
-  visibility: Visibility;
   editorName: string | null;
 }
 
@@ -67,6 +67,7 @@ export interface RawRow {
   title: string;
   allow_edit: boolean;
   author_id: string;
+  visibility: Visibility;
   created_at: string;
   updated_at: string;
   author: { username: string, avatar_url: string | null } | null;
@@ -110,7 +111,7 @@ export interface Block {
 }
 
 export interface ToolbarButton {
-  action: FormatAction | 'link';
+  action: FormatAction | 'link' | 'pagelink';
   label: string;
   icon: string;
 }
@@ -161,7 +162,7 @@ export interface HomePage {
   at: string;
   snippet: string;
 }
- 
+
 export interface RecentEdit {
   id: string;
   title: string;
@@ -169,7 +170,7 @@ export interface RecentEdit {
   editorAvatar: string | null;
   at: string;
 }
- 
+
 export interface ActivityItem {
   id: string;
   actorName: string;
@@ -179,13 +180,13 @@ export interface ActivityItem {
   verb: 'created' | 'updated';
   at: string;
 }
- 
+
 export interface QuickNote {
   id: string;
   title: string;
   at: string;
 }
-  
+
 export interface RawPageRef {
   id: string;
   title: string;
@@ -193,4 +194,42 @@ export interface RawPageRef {
   updated_at?: string;
   created_at?: string;
   parent: { title: string } | null;
+}
+
+export interface AppNotification {
+  id: string;
+  page_id: string;
+  revision_id: string;
+  read: boolean;
+  created_at: string;
+  actorName: string;
+  pageTitle: string;
+}
+
+export interface RawNotification {
+  id: string;
+  page_id: string;
+  revision_id: string;
+  read: boolean;
+  created_at: string;
+  actor: { username: string } | null;
+  page: { title: string } | null;
+}
+
+/** One link written in a page: [[target_text]] in `source_id`, pointing at `target_id`. */
+export interface PageLinkEdge {
+  id: string;
+  source_id: string;
+  /** Null while no page has that name yet. */
+  target_id: string | null;
+  target_text: string;
+}
+
+/** A page that links to the page you are reading. */
+export interface Backlink {
+  pageId: string;
+  title: string;
+  /** Name of the folder it sits in, or null at the top level. */
+  folder: string | null;
+  updated_at: string;
 }

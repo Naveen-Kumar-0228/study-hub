@@ -31,7 +31,7 @@
           >
         </div>
         <span
-          class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          class="hidden font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant sm:inline"
         >
           Markdown supported · <kbd class="font-mono text-mono-sm">{{ saveKeys }}</kbd> to save
         </span>
@@ -111,12 +111,14 @@
       </h2>
       <a
         routerLink="/favorites"
-        class="font-label text-label-md text-light-primary hover:underline dark:text-dark-primary"
+        class="-mr-2 inline-flex min-h-10 items-center px-2 font-label text-label-md text-light-primary hover:underline dark:text-dark-primary lg:min-h-0 lg:mr-0 lg:px-0"
         >View all</a
       >
     </div>
 
-    @if (favorites().length === 0) {
+    @if (loading()) {
+      <app-loading-shimmer variant="cards" label="Loading favorites..." />
+    } @else if (favorites().length === 0) {
       <p
         class="rounded-lg border border-dashed border-light-outline-variant p-gutter-lg font-body text-body-sm text-light-on-surface-variant dark:border-dark-outline-variant dark:text-dark-on-surface-variant"
       >
@@ -182,6 +184,9 @@
       <div
         [class]="card + ' divide-y divide-light-outline-variant dark:divide-dark-outline-variant'"
       >
+        @if (loading()) {
+          <app-loading-shimmer class="block p-gutter-lg" label="Loading recently opened pages..." />
+        } @else {
         @for (p of opened(); track p.id) {
           <a [routerLink]="['/pages', p.id]" [class]="row">
             <div class="flex min-w-0 items-center gap-gutter-sm">
@@ -214,6 +219,7 @@
             Pages you open will show up here.
           </p>
         }
+        }
       </div>
     </div>
 
@@ -224,6 +230,9 @@
       <div
         [class]="card + ' divide-y divide-light-outline-variant dark:divide-dark-outline-variant'"
       >
+        @if (loading()) {
+          <app-loading-shimmer class="block p-gutter-lg" label="Loading recently edited pages..." />
+        } @else {
         @for (e of edited(); track e.id) {
           <a [routerLink]="['/pages', e.id]" [class]="row">
             <div class="flex min-w-0 items-center gap-gutter-sm">
@@ -256,6 +265,7 @@
             No pages yet. Create the first one with “New page”.
           </p>
         }
+        }
       </div>
     </div>
   </section>
@@ -267,6 +277,9 @@
         Recent activity
       </h2>
       <div [class]="card + ' flex flex-col gap-gutter-md p-gutter-lg'">
+        @if (loading()) {
+          <app-loading-shimmer label="Loading recent activity..." />
+        } @else {
         @for (a of activity(); track a.id; let first = $first) {
           <div
             class="flex items-start justify-between gap-gutter-md"
@@ -305,6 +318,7 @@
             Edits by anyone in the workspace will show up here.
           </p>
         }
+        }
       </div>
     </div>
 
@@ -313,6 +327,9 @@
         Workspace members
       </h2>
       <div [class]="card + ' flex flex-col gap-gutter-md p-gutter-lg'">
+        @if (loading()) {
+          <app-loading-shimmer label="Loading members and quick notes..." />
+        } @else {
         @for (m of workspace.members(); track m.id) {
           <div class="flex items-center justify-between gap-gutter-sm">
             <div class="flex min-w-0 items-center gap-gutter-sm">
@@ -360,7 +377,7 @@
                 <li>
                   <a
                     [routerLink]="['/pages', q.id]"
-                    class="flex items-center justify-between gap-gutter-sm font-body text-body-sm text-light-on-surface hover:text-light-primary dark:text-dark-on-surface dark:hover:text-dark-primary"
+                    class="flex min-h-10 items-center justify-between gap-gutter-sm font-body text-body-sm text-light-on-surface hover:text-light-primary dark:text-dark-on-surface dark:hover:text-dark-primary lg:min-h-0"
                   >
                     <span class="truncate">{{ q.title }}</span>
                     <span
@@ -373,6 +390,7 @@
             </ul>
           }
         </div>
+        }
       </div>
     </div>
   </section>

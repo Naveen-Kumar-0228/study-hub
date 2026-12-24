@@ -4,7 +4,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePanelLeft, lucideSquarePen, lucideUsers } from '@ng-icons/lucide';
+import { lucidePanelLeft, lucidePanelRight, lucideSquarePen, lucideUsers } from '@ng-icons/lucide';
 import { NotificationBell } from '../notification-bell/notification-bell';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { PageActionService } from '../../services/page-action.service';
@@ -14,9 +14,9 @@ import { PageActionService } from '../../services/page-action.service';
   selector: 'app-header',
   styleUrl: './header.css',
   templateUrl: './header.html',
-  providers: [provideIcons({ lucidePanelLeft, lucideSquarePen, lucideUsers })],
+  providers: [provideIcons({ lucidePanelLeft, lucideSquarePen, lucideUsers, lucidePanelRight })],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block' },
+  host: { class: 'sticky top-0 z-20 block' },
 })
 export class Header {
   protected readonly layout = inject(LayoutService);
@@ -32,10 +32,6 @@ export class Header {
     ),
     { initialValue: '' },
   );
-
-  protected newPage(): void {
-    void this.router.navigateByUrl('/library');
-  }
 
   private currentTitle(): string {
     let route = this.router.routerState.snapshot.root;

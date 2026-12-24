@@ -34,7 +34,7 @@ export const routes: Routes = [
       },
       {
         path: 'quick-notes',
-        loadComponent: placeholder,
+        loadComponent: () => import('./pages/quick-notes/quick-notes').then((m) => m.QuickNotes),
         data: {
           title: 'Quick Notes',
           blurb: 'Private scratch notes you can move into shared pages.',
@@ -46,10 +46,17 @@ export const routes: Routes = [
         data: { title: 'All Pages', blurb: 'Every page and folder, sortable, as a list or grid.' },
       },
       {
+        // Reading view
         path: 'pages/:id',
+        loadComponent: () => import('./pages/page-reader/page-reader').then((m) => m.PageReader),
+        data: { title: 'Page' },
+      },
+      {
+        // Writing view
+        path: 'pages/:id/edit',
         canDeactivate: [unsavedChangesGuard],
         loadComponent: () => import('./pages/page-editor/page-editor').then((m) => m.PageEditor),
-        data: { title: 'Page' },
+        data: { title: 'Edit page' },
       },
       {
         path: 'pages/:id/history',

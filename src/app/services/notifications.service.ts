@@ -1,26 +1,7 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import { SupabaseService } from './supabase.service';
 import { RealtimeChannel } from '@supabase/supabase-js';
-
-export interface AppNotification {
-  id: string;
-  note_id: string;
-  revision_id: string;
-  read: boolean;
-  created_at: string;
-  actorName: string;
-  noteTitle: string;
-}
-
-interface RawNotification {
-  id: string;
-  note_id: string;
-  revision_id: string;
-  read: boolean;
-  created_at: string;
-  actor: { username: string } | null;
-  note: { title: string } | null;
-}
+import { AppNotification, RawNotification } from '../utils/interface';
 
 @Service()
 export class NotificationsService {
@@ -63,7 +44,7 @@ export class NotificationsService {
     const { data, error } = await this.sb
       .from('notifications')
       .select(
-        'id, note_id, revision_id, read, created_at, actor:profiles!actor_id(username), note:pages!note_id(title)',
+        'id, page_id, revision_id, read, created_at, actor:profiles!actor_id(username), page:pages!page_id(title)',
       )
       .order('created_at', { ascending: false })
       .limit(50);
@@ -73,12 +54,12 @@ export class NotificationsService {
     this.items.set(
       ((data ?? []) as unknown as RawNotification[]).map((n) => ({
         id: n.id,
-        note_id: n.note_id,
+        page_id: n.page_id,
         revision_id: n.revision_id,
         read: n.read,
         created_at: n.created_at,
         actorName: n.actor?.username ?? 'Someone',
-        noteTitle: n.note?.title ?? 'a note',
+        pageTitle: n.page?.title ?? 'a page',
       })),
     );
   }

@@ -3,11 +3,13 @@ import { ActivityItem, HomePage, Person, QuickNote, RawPageRef, RecentEdit } fro
 import { SupabaseService } from './supabase.service';
 import { AuthService } from './auth.service';
 import { plainSnippet, titleFromText } from '../utils/helper';
+import { LinkService } from './link.service';
 
 @Service()
 export class HomeService {
   private readonly sb = inject(SupabaseService).client;
   private readonly auth = inject(AuthService);
+  private readonly links = inject(LinkService);
 
   /** Pages you starred, most recently starred first. */
   async favorites(limit = 3): Promise<HomePage[]> {
@@ -146,6 +148,8 @@ export class HomeService {
       .select('id')
       .single();
     if (error) throw new Error(error.message);
-    return { id: data.id as string, title };
+    const id = data.id as string;
+    if (text.includes('[[')) await this.links.sync(id, text); // an extra: never fails the note
+    return { id, title };
   }
 }

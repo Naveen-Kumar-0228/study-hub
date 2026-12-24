@@ -1,0 +1,21 @@
+.quick-note-shimmer {
+  background: linear-gradient(90deg, #d9d9df 25%, #f0f0f3 50%, #d9d9df 75%);
+  background-size: 200% 100%;
+  animation: quick-note-shimmer 1.5s ease-in-out infinite;
+}
+
+:host-context(.dark) .quick-note-shimmer {
+  background-image: linear-gradient(90deg, #38383f 25%, #51515a 50%, #38383f 75%);
+}
+
+@keyframes quick-note-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-note-shimmer {
+    animation: none;
+  }
+}
