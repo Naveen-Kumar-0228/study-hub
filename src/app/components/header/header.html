@@ -32,7 +32,9 @@
       <button
         type="button"
         aria-label="Toggle contextual panel"
-        title="Toggle contextual panel (Ctrl+\\)"
+        [attr.aria-controls]="layout.contextualPanelOpen() ? 'right-panel' : null"
+        [attr.aria-expanded]="layout.contextualPanelOpen()"
+        title="Toggle contextual panel"
         class="inline-flex size-10 items-center justify-center rounded-sm text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container dark:hover:text-dark-on-surface lg:size-8 cursor-pointer"
         (click)="layout.toggleContextualPanel()"
       >

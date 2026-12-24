@@ -1,7 +1,32 @@
-<aside
-  id="right-panel"
-  aria-label="Page context"
-  class="hidden xl:flex flex-col w-72 shrink-0 min-h-dvh bg-light-surface-container-low dark:bg-dark-surface-container-low border-l border-light-outline-variant dark:border-dark-outline-variant p-gutter-md gap-gutter-md"
->
-  <ng-container *ngTemplateOutlet="panelService.content()"> </ng-container>
-</aside>
+@if (layout.contextualPanelOpen()) {
+  @if (!layout.contextualPanelDesktop()) {
+    <div
+      class="fixed inset-0 z-40 bg-black/40 xl:hidden"
+      aria-hidden="true"
+      (click)="layout.closeContextualPanelMobile()"
+    ></div>
+  }
+  <aside
+    id="right-panel"
+    aria-label="Page context"
+    [attr.role]="layout.contextualPanelDesktop() ? null : 'dialog'"
+    [attr.aria-modal]="layout.contextualPanelDesktop() ? null : 'true'"
+    [cdkTrapFocus]="!layout.contextualPanelDesktop()"
+    [cdkTrapFocusAutoCapture]="!layout.contextualPanelDesktop()"
+    class="fixed inset-y-0 right-0 z-50 flex h-dvh w-72 max-w-[calc(100vw-2rem)] shrink-0 flex-col gap-gutter-md overflow-y-auto border-l border-light-outline-variant bg-light-surface-container-low p-gutter-md shadow-lg dark:border-dark-outline-variant dark:bg-dark-surface-container-low xl:static xl:z-auto xl:max-w-none xl:shadow-none"
+  >
+    <div class="flex items-center justify-between xl:hidden">
+      <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Page context</span>
+      <button
+        type="button"
+        cdkFocusInitial
+        aria-label="Close page context"
+        class="inline-flex size-10 items-center justify-center rounded-sm text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container"
+        (click)="layout.closeContextualPanelMobile()"
+      >
+        <ng-icon name="lucideX" size="16" aria-hidden="true" />
+      </button>
+    </div>
+    <ng-container *ngTemplateOutlet="panelService.content()"> </ng-container>
+  </aside>
+}

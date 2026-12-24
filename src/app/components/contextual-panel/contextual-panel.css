@@ -1,4 +1,9 @@
 :host {
   transition: width 0.3s ease;
-  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition: none;
+  }
 }
