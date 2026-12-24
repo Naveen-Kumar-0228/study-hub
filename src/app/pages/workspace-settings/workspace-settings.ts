@@ -15,9 +15,10 @@ import { lucideUserPlus } from '@ng-icons/lucide';
 import { WorkspaceService } from '../../services/workspace.service';
 import { AuthService } from '../../services/auth.service';
 import { Avatar } from '../../components/avatar/avatar';
+import { LoadingShimmer } from '../../components/loading-shimmer/loading-shimmer';
 
 @Component({
-  imports: [NgClass, NgIcon, Avatar],
+  imports: [NgClass, NgIcon, Avatar, LoadingShimmer],
   selector: 'app-workspace-settings',
   styleUrl: './workspace-settings.css',
   templateUrl: './workspace-settings.html',
@@ -53,6 +54,8 @@ export class WorkspaceSettings implements OnInit {
   protected readonly savingPerm = signal(false);
   protected readonly permError = signal<string | null>(null);
   protected readonly inviteOpen = signal(false);
+  protected readonly loading = signal(true);
+  protected readonly loadError = signal<string | null>(null);
 
   protected readonly nameInvalid = computed(() => this.name().trim().length === 0);
   protected readonly generalDirty = computed(() => {
@@ -81,7 +84,13 @@ export class WorkspaceSettings implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-    await Promise.all([this.workspace.load(), this.workspace.loadMembers()]);
+    try {
+      await Promise.all([this.workspace.load(), this.workspace.loadMembers()]);
+    } catch (error) {
+      this.loadError.set(error instanceof Error ? error.message : 'Could not load workspace settings.');
+    } finally {
+      this.loading.set(false);
+    }
   }
 
   protected roleLabel(memberId: string): string {

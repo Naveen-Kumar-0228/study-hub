@@ -7,6 +7,7 @@ import { PageService } from '../../services/page.service';
 import { AuthService } from '../../services/auth.service';
 import { LayoutService } from '../../services/layout.service';
 import { ContextualPanelService } from '../../services/contextual-panel.service';
+import { LoadingShimmer } from '../../components/loading-shimmer/loading-shimmer';
 
 const CONTEXT_LINES = 3;
 
@@ -31,7 +32,7 @@ function buildBlocks(before: string, after: string): Block[] {
 }
 
 @Component({
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, LoadingShimmer],
   selector: 'app-page-history',
   styleUrl: './page-history.css',
   templateUrl: './page-history.html',

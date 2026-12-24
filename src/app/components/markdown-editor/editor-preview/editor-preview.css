@@ -274,3 +274,20 @@
   .markdown { max-width: none; color: #000; }
   .markdown pre { background: #f4f4f6; color: #000; border: 1px solid #ddd; white-space: pre-wrap; }
 }
+
+/* Page links: [[Page Title]] */
+.markdown a.wikilink {
+  color: var(--md-primary);
+  background: var(--md-primary-soft);
+  padding: 0.05em 0.35em;
+  border-radius: 0.3em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.markdown a.wikilink:hover { text-decoration: underline; }
+/* A link to a page that doesn't exist (yet) */
+.markdown .wikilink-missing {
+  color: var(--md-muted);
+  border-bottom: 1px dashed currentColor;
+  cursor: help;
+}

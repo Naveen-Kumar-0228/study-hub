@@ -21,6 +21,7 @@ import {
   lucideChevronRight,
   lucideEllipsis,
   lucideFolderInput,
+  lucideFileText,
   lucideHistory,
   lucideLink2,
   lucidePencil,
@@ -29,20 +30,23 @@ import {
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { map } from 'rxjs';
 import { Avatar } from '../../components/avatar/avatar';
+import { LoadingShimmer } from '../../components/loading-shimmer/loading-shimmer';
 import { EditorPreview } from '../../components/markdown-editor/editor-preview/editor-preview';
 import { AuthService } from '../../services/auth.service';
+import { LinkService } from '../../services/link.service';
 import { PageService } from '../../services/page.service';
 import { WorkspaceService } from '../../services/workspace.service';
 import { relativeTime } from '../../shared/time';
-import { Page, PageRow } from '../../utils/interface';
+import { Backlink, Page, PageLinkEdge, PageRow } from '../../utils/interface';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { LayoutService } from '../../services/layout.service';
 import { ContextualPanelService } from '../../services/contextual-panel.service';
+import { WikiLinkResolver } from '../../utils/wikilinks';
 
 /** The reading view of a page. Writing happens on /pages/:id/edit. */
 @Component({
   selector: 'app-page-reader',
-  imports: [DatePipe, NgIcon, RouterLink, EditorPreview, Avatar, HlmDropdownMenuImports, HlmAlertDialogImports],
+  imports: [DatePipe, NgIcon, RouterLink, EditorPreview, Avatar, HlmDropdownMenuImports, HlmAlertDialogImports, LoadingShimmer],
   templateUrl: './page-reader.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -50,6 +54,7 @@ import { ContextualPanelService } from '../../services/contextual-panel.service'
       lucideChevronLeft,
       lucideChevronRight,
       lucideEllipsis,
+      lucideFileText,
       lucideHistory,
       lucideLink2,
       lucidePencil,
@@ -66,6 +71,7 @@ export class PageReader implements AfterViewInit, OnDestroy {
   private readonly pages = inject(PageService);
   private readonly auth = inject(AuthService);
   private readonly workspace = inject(WorkspaceService);
+  private readonly links = inject(LinkService);
 
   /** Follows the URL, so moving from one page to another reloads the content. */
   protected readonly id = toSignal(this.route.paramMap.pipe(map((p) => p.get('id') ?? '')), {
@@ -80,6 +86,14 @@ export class PageReader implements AfterViewInit, OnDestroy {
   protected readonly notice = signal<string | null>(null);
 
   readonly readerPanel = viewChild<TemplateRef<any>>('readerPanel');
+  private readonly edges = signal<PageLinkEdge[]>([]);
+  /** Pages that link here. */
+  protected readonly backlinks = signal<Backlink[]>([]);
+
+  /** Knows which page each [[link]] means. Links already recorded keep working after a rename. */
+  protected readonly resolver = computed(
+    () => new WikiLinkResolver(this.rows(), this.links.pinned(this.edges())),
+  );
 
   protected readonly isOwner = computed(() => this.page()?.author_id === this.auth.user()?.id);
   protected readonly canEdit = computed(
@@ -116,8 +130,15 @@ export class PageReader implements AfterViewInit, OnDestroy {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const [page, rows] = await Promise.all([this.pages.get(id), this.pages.list()]);
+      const [page, rows, edges, backlinks] = await Promise.all([
+        this.pages.get(id),
+        this.pages.list(),
+        this.links.outgoing(id),
+        this.links.backlinks(id),
+      ]);
       this.rows.set(rows);
+      this.edges.set(edges);
+      this.backlinks.set(backlinks);
       this.page.set(page);
       if (page) void this.trackOpen(page.id);
     } catch (e) {
@@ -136,6 +157,10 @@ export class PageReader implements AfterViewInit, OnDestroy {
     } catch {
       /* recents and favorites are extras */
     }
+  }
+
+  protected ago(iso: string): string {
+    return relativeTime(iso);
   }
 
   protected async toggleFavorite(): Promise<void> {

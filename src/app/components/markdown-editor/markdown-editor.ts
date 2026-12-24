@@ -10,6 +10,7 @@ import {
   inject,
   input,
   model,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -17,6 +18,8 @@ import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { Compartment, EditorState, Extension, Prec, Transaction } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { editorTheme, markdownSupport } from './extentions/markdown.extention';
+import { wikiLinks } from './extentions/wiki-links.extention';
+import { WikiLinkResolver } from '../../utils/wikilinks';
 import { LinkDialog } from './link-dialog/link-dialog';
 import { EditorPreview } from './editor-preview/editor-preview';
 import { EditorToolbar } from './editor-toolbar/editor-toolbar';
@@ -37,12 +40,19 @@ export class MarkdownEditor {
   readonly value = model('');
   readonly readOnly = input(false);
   readonly mode = input<EditorMode>('split');
+  /** Knows which pages exist, for [[page links]]. Without it the editor still works, minus the page list. */
+  readonly resolver = input<WikiLinkResolver | null>(null);
+  /** The page being edited, so it isn't offered as a link to itself. */
+  readonly currentPageId = input<string | null>(null);
+  /** Ctrl/Cmd+click on a [[link]] asks to open that page. */
+  readonly openPage = output<string>();
 
   protected readonly commands = inject(EditorCommandsService);
 
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('cm');
   private view: EditorView | null = null;
   private readonly editable = new Compartment();
+  private readonly pageLinks = new Compartment();
 
   protected readonly linkOpen = signal(false);
   protected readonly linkText = signal('');
@@ -65,6 +75,11 @@ export class MarkdownEditor {
           annotations: Transaction.addToHistory.of(false),
         });
       }
+    });
+
+    // The list of pages arrives after the editor is created, or changes: tell the editor
+    effect(() => {
+      this.view?.dispatch({ effects: this.pageLinks.reconfigure(this.pageLinkExtension()) });
     });
 
     effect(() => {
@@ -112,6 +127,7 @@ export class MarkdownEditor {
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({ 'aria-label': 'Page content', spellcheck: 'true' }),
         this.editable.of(this.editableExtension(this.readOnly())),
+        this.pageLinks.of(this.pageLinkExtension()),
         Prec.high(
           keymap.of([
             shortcut('Mod-b', () => this.commands.format('bold')),
@@ -132,6 +148,14 @@ export class MarkdownEditor {
 
     this.view = new EditorView({ state, parent: this.host().nativeElement });
     this.commands.attach(this.view);
+  }
+
+  private pageLinkExtension(): Extension {
+    return wikiLinks({
+      resolver: this.resolver(),
+      currentPageId: this.currentPageId(),
+      open: (pageId) => this.openPage.emit(pageId),
+    });
   }
 
   private editableExtension(readOnly: boolean): Extension {

@@ -8,12 +8,14 @@
         <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
           All Pages
         </h1>
+        @if (!loading()) {
         <span
           class="font-label text-label-md tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant"
         >
           {{ folderCount() }} {{ folderCount() === 1 ? 'folder' : 'folders' }} · {{ pageCount() }}
           {{ pageCount() === 1 ? 'page' : 'pages' }}
         </span>
+        }
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-gutter-md">
@@ -124,11 +126,7 @@
   }
 
   @if (loading()) {
-    <p
-      class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
-    >
-      Loading...
-    </p>
+    <app-loading-shimmer [variant]="view() === 'grid' ? 'page-grid' : 'table'" label="Loading pages..." />
   } @else if (rows().length === 0) {
     <div
       class="rounded-lg border border-dashed border-light-outline-variant p-gutter-xl text-center dark:border-dark-outline-variant"

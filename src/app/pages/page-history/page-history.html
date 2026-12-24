@@ -13,11 +13,7 @@
   }
 
   @if (loading()) {
-    <p
-      class="mt-gutter-lg font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
-    >
-      Loading...
-    </p>
+    <app-loading-shimmer class="mt-gutter-lg" label="Loading page history..." />
   } @else if (revisions().length === 0) {
     <p
       class="mt-gutter-lg font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
@@ -108,6 +104,9 @@
 </div>
 
 <ng-template #historyPanel>
+  @if (loading()) {
+    <app-loading-shimmer variant="revision-list" label="Loading revisions..." />
+  } @else {
   <div class="flex items-center justify-between">
     <span
       data-design-text-token="title-sm"
@@ -146,4 +145,5 @@
       </li>
     }
   </ol>
+  }
 </ng-template>

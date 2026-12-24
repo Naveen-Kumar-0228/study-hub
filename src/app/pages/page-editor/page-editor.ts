@@ -25,12 +25,15 @@ import {
 } from '@ng-icons/lucide';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { MarkdownEditor } from '../../components/markdown-editor/markdown-editor';
+import { LoadingShimmer } from '../../components/loading-shimmer/loading-shimmer';
 import { HasUnsavedChanges } from '../../guards/unsaved.guard';
 import { AuthService } from '../../services/auth.service';
+import { LinkService } from '../../services/link.service';
 import { ConflictError, PageService } from '../../services/page.service';
 import { WorkspaceService } from '../../services/workspace.service';
 import { relativeTime } from '../../shared/time';
-import { EditorMode, ModeOption, Page, PageRow } from '../../utils/interface';
+import { EditorMode, ModeOption, Page, PageLinkEdge, PageRow } from '../../utils/interface';
+import { WikiLinkResolver } from '../../utils/wikilinks';
 
 interface FolderOption {
   id: string | null;
@@ -39,7 +42,7 @@ interface FolderOption {
 
 /** The writing view of a page. Reading happens on /pages/:id. */
 @Component({
-  imports: [DatePipe, NgClass, NgIcon, RouterLink, MarkdownEditor, HlmDropdownMenuImports],
+  imports: [DatePipe, NgClass, NgIcon, RouterLink, MarkdownEditor, HlmDropdownMenuImports, LoadingShimmer],
   selector: 'app-page-editor',
   styleUrl: './page-editor.css',
   templateUrl: './page-editor.html',
@@ -65,6 +68,7 @@ export class PageEditor implements OnInit, HasUnsavedChanges {
   private readonly pages = inject(PageService);
   private readonly auth = inject(AuthService);
   private readonly workspace = inject(WorkspaceService);
+  private readonly links = inject(LinkService);
 
   private readonly id = this.route.snapshot.paramMap.get('id') ?? '';
   private leaving = false;
@@ -83,6 +87,12 @@ export class PageEditor implements OnInit, HasUnsavedChanges {
 
   protected readonly page = signal<Page | null>(null);
   private readonly rows = signal<PageRow[]>([]);
+  private readonly edges = signal<PageLinkEdge[]>([]);
+
+  /** Knows which pages exist: powers [[ autocomplete and the colouring of page links. */
+  protected readonly resolver = computed(
+    () => new WikiLinkResolver(this.rows(), this.links.pinned(this.edges())),
+  );
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -201,8 +211,13 @@ export class PageEditor implements OnInit, HasUnsavedChanges {
     this.error.set(null);
     this.conflict.set(false);
     try {
-      const [page, rows] = await Promise.all([this.pages.get(this.id), this.pages.list()]);
+      const [page, rows, edges] = await Promise.all([
+        this.pages.get(this.id),
+        this.pages.list(),
+        this.links.outgoing(this.id),
+      ]);
       this.rows.set(rows);
+      this.edges.set(edges);
       this.page.set(page);
       this.title.set(page?.title ?? '');
       this.body.set(page?.body ?? '');
@@ -273,6 +288,11 @@ export class PageEditor implements OnInit, HasUnsavedChanges {
       this.favorite.set(!next);
       this.error.set(e instanceof Error ? e.message : 'Could not update favorites.');
     }
+  }
+
+  /** Ctrl/Cmd+click on a [[link]] in the editor. */
+  protected async openLinkedPage(pageId: string): Promise<void> {
+    await this.router.navigate(['/pages', pageId]); // asks first if there are unsaved changes
   }
 
   protected async changeFolder(parentId: string | null): Promise<void> {

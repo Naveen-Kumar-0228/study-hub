@@ -1,11 +1,6 @@
 <div>
   @if (loading()) {
-    <p
-      class="px-4 py-section font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
-      role="status"
-    >
-      Loading...
-    </p>
+    <app-loading-shimmer variant="editor" [showPreview]="effectiveMode() === 'split'" label="Loading editor..." />
   } @else if (!page()) {
     <div class="flex flex-col items-start gap-gutter-md px-4 py-section">
       <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -22,7 +17,7 @@
 
     <!-- Action bar: Done and save status on the left, tools on the right -->
     <div
-      class="sticky top-14 z-10 border-b border-light-outline-variant bg-light-surface dark:border-dark-outline-variant dark:bg-dark-surface lg:top-[49px]"
+      class="sticky top-0 z-10 border-b border-light-outline-variant bg-light-surface dark:border-dark-outline-variant dark:bg-dark-surface"
     >
       <div class="flex h-12 items-center justify-between gap-2 px-3 sm:px-gutter-lg">
         <div class="flex min-w-0 items-center gap-gutter-sm">
@@ -196,7 +191,14 @@
       }
 
       <!-- Editor -->
-      <app-markdown-editor [(value)]="body" [readOnly]="!canEdit()" [mode]="effectiveMode()" />
+      <app-markdown-editor
+        [(value)]="body"
+        [readOnly]="!canEdit()"
+        [mode]="effectiveMode()"
+        [resolver]="resolver()"
+        [currentPageId]="p.id"
+        (openPage)="openLinkedPage($event)"
+      />
 
       @if (error()) {
         <div class="font-body text-body-sm text-light-error dark:text-dark-error" role="alert">

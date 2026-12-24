@@ -11,6 +11,7 @@ import {
   Visibility,
 } from '../utils/interface';
 import { AuthService } from './auth.service';
+import { LinkService } from './link.service';
 
 export class ConflictError extends Error {}
 
@@ -29,9 +30,11 @@ const PAGE_SELECT = `
 export class PageService {
   private readonly sb = inject(SupabaseService).client;
   private readonly auth = inject(AuthService);
+  private readonly links = inject(LinkService);
 
   async list(): Promise<PageRow[]> {
-    const { data, error } = await this.sb.from('pages').select(ROW_SELECT);
+    // Shared pages only: your private quick notes are not part of the tree
+    const { data, error } = await this.sb.from('pages').select(ROW_SELECT).eq('visibility', 'shared');
     if (error) throw new Error(error.message);
     return ((data ?? []) as unknown as RawRow[]).map((r) => this.toRow(r));
   }
@@ -87,6 +90,9 @@ export class PageService {
         'Could not save: someone else changed this page after you opened it, or you no longer have permission to edit it.',
       );
     }
+    // Record the [[links]] in the new text. They are an extra: a problem here never fails the save.
+    const problem = await this.links.sync(id, body);
+    if (problem) console.warn('Page links were not updated:', problem);
     return data[0].updated_at as string;
   }
 

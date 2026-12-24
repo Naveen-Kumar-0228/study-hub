@@ -38,12 +38,13 @@ import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Avatar } from '../../components/avatar/avatar';
+import { LoadingShimmer } from '../../components/loading-shimmer/loading-shimmer';
 import { WorkspaceService } from '../../services/workspace.service';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 
 @Component({
-  imports: [DatePipe, NgClass, NgIcon, RouterLink, HlmSelectImports, HlmTooltipImports, HlmDropdownMenuImports, Avatar, HlmAlertDialogImports, HlmDialogImports],
+  imports: [DatePipe, NgClass, NgIcon, RouterLink, HlmSelectImports, HlmTooltipImports, HlmDropdownMenuImports, Avatar, HlmAlertDialogImports, HlmDialogImports, LoadingShimmer],
   selector: 'app-all-pages',
   styleUrl: './all-pages.css',
   templateUrl: './all-pages.html',
@@ -366,6 +367,7 @@ export class AllPages implements OnInit, OnDestroy {
   }
  
   private async load(expandAll: boolean): Promise<void> {
+    this.loading.set(true);
     try {
       const rows = await this.pages.list();
       this.rows.set(rows);

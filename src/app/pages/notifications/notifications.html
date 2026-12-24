@@ -34,7 +34,9 @@
     </button>
   </div>
 
-  @if (visible().length === 0) {
+  @if (svc.loading()) {
+    <app-loading-shimmer class="mt-4" label="Loading notifications..." />
+  } @else if (visible().length === 0) {
     <div class="mt-4 rounded-lg border border-dashed border-border p-8 text-center">
       <p class="text-sm text-muted-foreground">
         {{

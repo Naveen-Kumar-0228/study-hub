@@ -10,7 +10,11 @@
     </p>
   </div>
 
-  @if (!workspace.workspace()) {
+  @if (loading()) {
+    <app-loading-shimmer variant="cards" label="Loading workspace settings..." />
+  } @else if (loadError()) {
+    <p role="alert" class="font-body text-body-sm text-light-error dark:text-dark-error">{{ loadError() }}</p>
+  } @else if (!workspace.workspace()) {
     <p
       class="rounded-md border border-light-outline-variant bg-light-surface-container p-gutter-md font-body text-body-sm dark:border-dark-outline-variant dark:bg-dark-surface-container"
     >

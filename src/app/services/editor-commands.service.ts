@@ -1,4 +1,5 @@
 import { Service, signal } from '@angular/core';
+import { startCompletion } from '@codemirror/autocomplete';
 import { EditorView } from '@codemirror/view';
 import { FormatAction } from '../utils/interface';
 import { applyFormat } from '../utils/helper';
@@ -61,6 +62,27 @@ export class EditorCommandsService {
       userEvent: 'input',
     });
     view.focus();
+  }
+
+  /**
+   * Starts a page link: writes [[ ]] around the selection (or an empty pair) and opens the list of pages.
+   * Typing [[ by hand does the same.
+   */
+  insertPageLink(): void {
+    const view = this.view;
+    if (!view) return;
+
+    const { from, to } = view.state.selection.main;
+    const selected = view.state.sliceDoc(from, to);
+    view.dispatch({
+      changes: { from, to, insert: `[[${selected}]]` },
+      selection: selected
+        ? { anchor: from + 2, head: from + 2 + selected.length }
+        : { anchor: from + 2 },
+      userEvent: 'input',
+    });
+    view.focus();
+    startCompletion(view);
   }
 
   focus(): void {

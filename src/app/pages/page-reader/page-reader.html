@@ -1,10 +1,5 @@
 @if (loading()) {
-  <p
-    class="px-4 py-section font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
-    role="status"
-  >
-    Loading...
-  </p>
+  <app-loading-shimmer variant="reader" label="Loading page..." />
 } @else if (!page()) {
   <div class="mx-auto flex max-w-3xl flex-col items-start gap-gutter-md px-4 py-section">
     <p
@@ -25,9 +20,7 @@
   <div
     class="sticky top-0 z-10 border-b border-light-outline-variant bg-light-surface/95 backdrop-blur dark:border-dark-outline-variant dark:bg-dark-surface/95"
   >
-    <div
-      class="mx-auto flex h-12 w-full items-center justify-between gap-2 px-3 sm:px-gutter-lg"
-    >
+    <div class="mx-auto flex h-12 w-full items-center justify-between gap-2 px-3 sm:px-gutter-lg">
       <!-- Phones: one back link. Larger screens: the full breadcrumb. -->
       <a
         routerLink="/pages"
@@ -166,7 +159,7 @@
 
     <div class="mt-gutter-xl sm:mt-section">
       @if (p.body.trim()) {
-        <app-editor-preview [source]="p.body" variant="plain" />
+        <app-editor-preview [source]="p.body" variant="plain" [resolver]="resolver()" />
       } @else {
         <div
           class="flex flex-col items-start gap-gutter-sm rounded-lg border border-dashed border-light-outline-variant p-gutter-xl dark:border-dark-outline-variant"
@@ -186,6 +179,66 @@
         </div>
       }
     </div>
+
+    <!-- Pages that link here -->
+    <section
+      aria-labelledby="backlinks-heading"
+      class="mt-section border-t border-light-outline-variant pt-gutter-xl dark:border-dark-outline-variant"
+    >
+      <h2
+        id="backlinks-heading"
+        class="flex items-center gap-gutter-sm font-title text-title-md text-light-on-surface dark:text-dark-on-surface"
+      >
+        Linked mentions
+        <span
+          class="rounded-full bg-light-surface-container-high px-gutter-sm py-0.5 font-label text-label-sm tabular-nums text-light-on-surface-variant dark:bg-dark-surface-container-highest dark:text-dark-on-surface-variant"
+          >{{ backlinks().length }}</span
+        >
+      </h2>
+
+      @if (backlinks().length) {
+        <ul class="-mx-gutter-sm mt-gutter-md flex flex-col">
+          @for (b of backlinks(); track b.pageId) {
+            <li>
+              <a
+                [routerLink]="['/pages', b.pageId]"
+                class="flex min-h-12 items-center justify-between gap-gutter-md rounded-md px-gutter-sm py-gutter-sm transition-colors duration-state-change hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+              >
+                <span class="flex min-w-0 items-center gap-gutter-sm">
+                  <ng-icon
+                    name="lucideFileText"
+                    size="16"
+                    class="shrink-0 text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                    aria-hidden="true"
+                  />
+                  <span class="flex min-w-0 flex-col">
+                    <span
+                      class="truncate font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
+                      >{{ b.title }}</span
+                    >
+                    <span
+                      class="truncate font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                      >{{ b.folder ?? 'Top level' }}</span
+                    >
+                  </span>
+                </span>
+                <span
+                  class="shrink-0 font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                  >{{ ago(b.updated_at) }}</span
+                >
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p
+          class="mt-gutter-sm font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+        >
+          No pages link here yet. Type <code class="font-mono text-mono-md">[[</code> in any page to
+          link to this one.
+        </p>
+      }
+    </section>
   </article>
 }
 
@@ -279,6 +332,9 @@
 </hlm-alert-dialog>
 
 <ng-template #readerPanel>
+  @if (loading()) {
+    <app-loading-shimmer variant="reader-context" label="Loading page context..." />
+  } @else if (page()) {
   <!-- 4-Tab Switcher -->
   <div
     data-component-id="tabs-horizontal"
@@ -359,35 +415,6 @@
         >
           Add headings (<code class="font-mono text-mono-sm">#</code> or
           <code class="font-mono text-mono-sm">##</code>) to build your table of contents.
-        </p>
-      </div>
-    </div>
-
-    <!-- Quick Preview of Backlinks below Outline -->
-    <div
-      class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant"
-    >
-      <div class="flex items-center justify-between px-gutter-xs">
-        <span
-          data-design-text-token="label-md"
-          class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
-          >Linked mentions</span
-        >
-        <span
-          data-design-text-token="label-sm"
-          class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums"
-          >0</span
-        >
-      </div>
-      <div
-        class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant"
-      >
-        <p
-          data-design-text-token="body-sm"
-          class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty"
-        >
-          Use <code class="font-mono text-mono-sm">[[Page Name]]</code> to link related workspace
-          pages.
         </p>
       </div>
     </div>
@@ -531,4 +558,5 @@
       >
     </div>
   </div>
+  }
 </ng-template>

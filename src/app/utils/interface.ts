@@ -111,7 +111,7 @@ export interface Block {
 }
 
 export interface ToolbarButton {
-  action: FormatAction | 'link';
+  action: FormatAction | 'link' | 'pagelink';
   label: string;
   icon: string;
 }
@@ -214,4 +214,22 @@ export interface RawNotification {
   created_at: string;
   actor: { username: string } | null;
   page: { title: string } | null;
+}
+
+/** One link written in a page: [[target_text]] in `source_id`, pointing at `target_id`. */
+export interface PageLinkEdge {
+  id: string;
+  source_id: string;
+  /** Null while no page has that name yet. */
+  target_id: string | null;
+  target_text: string;
+}
+
+/** A page that links to the page you are reading. */
+export interface Backlink {
+  pageId: string;
+  title: string;
+  /** Name of the folder it sits in, or null at the top level. */
+  folder: string | null;
+  updated_at: string;
 }
