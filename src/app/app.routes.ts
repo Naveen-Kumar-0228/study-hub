@@ -34,7 +34,7 @@ export const routes: Routes = [
       },
       {
         path: 'quick-notes',
-        loadComponent: placeholder,
+        loadComponent: () => import('./pages/quick-notes/quick-notes').then((m) => m.QuickNotes),
         data: {
           title: 'Quick Notes',
           blurb: 'Private scratch notes you can move into shared pages.',

@@ -1,13 +1,17 @@
 import { DatePipe } from '@angular/common';
 import {
+  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   HostListener,
+  OnDestroy,
+  TemplateRef,
   computed,
   effect,
   inject,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -16,6 +20,7 @@ import {
   lucideChevronLeft,
   lucideChevronRight,
   lucideEllipsis,
+  lucideFolderInput,
   lucideHistory,
   lucideLink2,
   lucidePencil,
@@ -30,11 +35,14 @@ import { PageService } from '../../services/page.service';
 import { WorkspaceService } from '../../services/workspace.service';
 import { relativeTime } from '../../shared/time';
 import { Page, PageRow } from '../../utils/interface';
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { LayoutService } from '../../services/layout.service';
+import { ContextualPanelService } from '../../services/contextual-panel.service';
 
 /** The reading view of a page. Writing happens on /pages/:id/edit. */
 @Component({
   selector: 'app-page-reader',
-  imports: [DatePipe, NgIcon, RouterLink, EditorPreview, Avatar, HlmDropdownMenuImports],
+  imports: [DatePipe, NgIcon, RouterLink, EditorPreview, Avatar, HlmDropdownMenuImports, HlmAlertDialogImports],
   templateUrl: './page-reader.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -46,10 +54,13 @@ import { Page, PageRow } from '../../utils/interface';
       lucideLink2,
       lucidePencil,
       lucideStar,
+      lucideFolderInput
     }),
   ],
 })
-export class PageReader {
+export class PageReader implements AfterViewInit, OnDestroy {
+  private readonly layout = inject(LayoutService);
+  private readonly contextualPanel = inject(ContextualPanelService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly pages = inject(PageService);
@@ -67,6 +78,8 @@ export class PageReader {
   protected readonly error = signal<string | null>(null);
   protected readonly favorite = signal(false);
   protected readonly notice = signal<string | null>(null);
+
+  readonly readerPanel = viewChild<TemplateRef<any>>('readerPanel');
 
   protected readonly isOwner = computed(() => this.page()?.author_id === this.auth.user()?.id);
   protected readonly canEdit = computed(
@@ -151,7 +164,7 @@ export class PageReader {
 
   protected async moveToShared(): Promise<void> {
     const p = this.page();
-    if (!p || !confirm('Share this note with everyone in the workspace? It will appear in All Pages.')) return;
+    if (!p) return;
     try {
       await this.pages.setVisibility(p.id, 'shared');
       this.page.set({ ...p, visibility: 'shared' });
@@ -201,5 +214,15 @@ export class PageReader {
     this.notice.set(message);
     clearTimeout(this.noticeTimer);
     this.noticeTimer = setTimeout(() => this.notice.set(null), 2500);
+  }
+
+  ngAfterViewInit(): void {
+    this.layout.isContextualPanelVisible.set(true);
+    this.contextualPanel.setContent(this.readerPanel()!);
+  }
+
+  ngOnDestroy(): void {
+    this.layout.isContextualPanelVisible.set(false);
+    this.contextualPanel.clearContent();
   }
 }

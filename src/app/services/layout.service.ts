@@ -13,6 +13,9 @@ export class LayoutService {
   readonly mobileOpen = signal(false);
   readonly memberCount = signal<number | null>(null);
 
+  readonly contextualPanelCollapsed = signal(false);
+  readonly isContextualPanelVisible = signal(false);
+
   constructor() {
     this.router.events
       .pipe(
@@ -27,6 +30,10 @@ export class LayoutService {
   toggleSidebar(): void {
     if (window.matchMedia('(min-width: 1024px)').matches) this.collapsed.update((v) => !v);
     else this.mobileOpen.update((v) => !v);
+  }
+
+  toggleContextualPanel(): void {
+    this.contextualPanelCollapsed.update((v) => !v);
   }
 
   closeMobile(): void {

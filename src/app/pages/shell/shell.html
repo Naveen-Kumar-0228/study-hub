@@ -6,8 +6,12 @@
   <main class="flex-1 min-w-0 flex flex-col bg-light-surface dark:bg-dark-surface">
     <app-header />
 
-    <div>
+    <div class="max-h-[calc(100dvh-49px)] overflow-y-scroll scrollbar-thin scrollbar-thumb-accent-foreground scrollbar-track-accent">
       <router-outlet />
     </div>
   </main>
+
+  @if (layout.isContextualPanelVisible()) {
+    <app-contextual-panel />
+  }
 </div>

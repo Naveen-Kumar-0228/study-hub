@@ -39,6 +39,7 @@ export interface PageRow {
   kind: PageKind;
   title: string;
   allow_edit: boolean;
+  visibility: Visibility;
   author_id: string;
   authorName: string;
   authorAvatar: string | null;
@@ -48,7 +49,6 @@ export interface PageRow {
 
 export interface Page extends PageRow {
   body: string;
-  visibility: Visibility;
   editorName: string | null;
 }
 
@@ -67,6 +67,7 @@ export interface RawRow {
   title: string;
   allow_edit: boolean;
   author_id: string;
+  visibility: Visibility;
   created_at: string;
   updated_at: string;
   author: { username: string, avatar_url: string | null } | null;

@@ -7,7 +7,9 @@
   </p>
 } @else if (!page()) {
   <div class="mx-auto flex max-w-3xl flex-col items-start gap-gutter-md px-4 py-section">
-    <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+    <p
+      class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+    >
       {{ error() ?? "This page doesn't exist, or you don't have access to it." }}
     </p>
     <a
@@ -21,9 +23,11 @@
 
   <!-- Action bar -->
   <div
-    class="sticky top-14 z-10 border-b border-light-outline-variant bg-light-surface/95 backdrop-blur dark:border-dark-outline-variant dark:bg-dark-surface/95 lg:top-[49px]"
+    class="sticky top-0 z-10 border-b border-light-outline-variant bg-light-surface/95 backdrop-blur dark:border-dark-outline-variant dark:bg-dark-surface/95"
   >
-    <div class="mx-auto flex h-12 w-full max-w-5xl items-center justify-between gap-2 px-3 sm:px-gutter-lg">
+    <div
+      class="mx-auto flex h-12 w-full items-center justify-between gap-2 px-3 sm:px-gutter-lg"
+    >
       <!-- Phones: one back link. Larger screens: the full breadcrumb. -->
       <a
         routerLink="/pages"
@@ -46,9 +50,10 @@
             aria-hidden="true"
             class="shrink-0 text-light-on-surface-variant dark:text-dark-on-surface-variant"
           />
-          <span class="truncate font-label text-label-md text-light-on-surface dark:text-dark-on-surface">{{
-            c.title
-          }}</span>
+          <span
+            class="truncate font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+            >{{ c.title }}</span
+          >
         }
       </nav>
 
@@ -59,12 +64,14 @@
           [attr.aria-label]="favorite() ? 'Remove from favorites' : 'Add to favorites'"
           [attr.title]="favorite() ? 'Remove from favorites' : 'Add to favorites'"
           (click)="toggleFavorite()"
-          class="inline-flex size-10 items-center justify-center rounded-sm text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container sm:size-8"
+          class="inline-flex size-10 items-center justify-center rounded-sm text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container sm:size-8 cursor-pointer"
         >
           <ng-icon
             name="lucideStar"
             size="16"
-            [class]="favorite() ? 'text-light-primary dark:text-dark-primary [&_svg]:fill-current' : ''"
+            [class]="
+              favorite() ? 'text-light-primary dark:text-dark-primary [&_svg]:fill-current' : ''
+            "
           />
         </button>
 
@@ -72,7 +79,7 @@
           [routerLink]="['/pages', p.id, 'history']"
           aria-label="Version history"
           title="Version history"
-          class="hidden size-8 items-center justify-center rounded-sm text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container sm:inline-flex"
+          class="hidden size-8 items-center justify-center rounded-sm text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container sm:inline-flex cursor-pointer"
         >
           <ng-icon name="lucideHistory" size="16" />
         </a>
@@ -93,7 +100,7 @@
           aria-label="More page actions"
           [hlmDropdownMenuTrigger]="menu"
           align="end"
-          class="inline-flex size-10 items-center justify-center rounded-sm text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container sm:size-8"
+          class="inline-flex size-10 items-center justify-center rounded-sm text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container sm:size-8 cursor-pointer"
         >
           <ng-icon name="lucideEllipsis" size="16" />
         </button>
@@ -118,11 +125,14 @@
           {{ p.authorName }}
         </span>
         <span class="tabular-nums"
-          >Edited {{ editedAgo() }}@if (p.editorName && p.editorName !== p.authorName) {
+          >Edited {{ editedAgo() }}
+          @if (p.editorName && p.editorName !== p.authorName) {
             by {{ p.editorName }}
-          }</span
+          }
+        </span>
+        <span class="hidden tabular-nums sm:inline"
+          >Created {{ p.created_at | date: 'mediumDate' }}</span
         >
-        <span class="hidden tabular-nums sm:inline">Created {{ p.created_at | date: 'mediumDate' }}</span>
         @if (p.visibility === 'private') {
           <span
             class="inline-flex items-center rounded-sm border border-light-primary px-gutter-sm py-0.5 text-light-primary dark:border-dark-primary dark:text-dark-primary"
@@ -145,8 +155,8 @@
           </p>
           <button
             type="button"
-            class="inline-flex min-h-10 items-center rounded border border-light-outline-variant px-gutter-md font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low dark:border-dark-outline-variant dark:text-dark-on-surface dark:hover:bg-dark-surface-container-high"
-            (click)="moveToShared()"
+            class="inline-flex min-h-10 items-center rounded border border-light-outline-variant px-gutter-md font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low dark:border-dark-outline-variant dark:text-dark-on-surface dark:hover:bg-dark-surface-container-high cursor-pointer"
+            [hlmAlertDialogTriggerFor]="moveDialog"
           >
             Move to shared pages
           </button>
@@ -161,7 +171,9 @@
         <div
           class="flex flex-col items-start gap-gutter-sm rounded-lg border border-dashed border-light-outline-variant p-gutter-xl dark:border-dark-outline-variant"
         >
-          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <p
+            class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >
             This page is empty.
           </p>
           @if (canEdit()) {
@@ -198,7 +210,11 @@
           <ng-icon name="lucideHistory" size="14" aria-hidden="true" /> Version history
         </a>
       }
-      <button hlmDropdownMenuItem class="flex min-h-10 w-full items-center gap-gutter-sm font-label text-label-md" (click)="copyLink()">
+      <button
+        hlmDropdownMenuItem
+        class="flex min-h-10 w-full items-center gap-gutter-sm font-label text-label-md"
+        (click)="copyLink()"
+      >
         <ng-icon name="lucideLink2" size="14" aria-hidden="true" /> Copy link
       </button>
     </hlm-dropdown-menu-group>
@@ -207,9 +223,15 @@
       <hlm-dropdown-menu-separator />
       <hlm-dropdown-menu-group>
         @if (page()?.visibility === 'shared') {
-          <button hlmDropdownMenuItem class="flex min-h-10 w-full items-center justify-between gap-gutter-md font-label text-label-md" (click)="toggleAllowEdit()">
+          <button
+            hlmDropdownMenuItem
+            class="flex min-h-10 w-full items-center justify-between gap-gutter-md font-label text-label-md"
+            (click)="toggleAllowEdit()"
+          >
             <span>Others can edit</span>
-            <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">{{ page()?.allow_edit ? 'On' : 'Off' }}</span>
+            <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">{{
+              page()?.allow_edit ? 'On' : 'Off'
+            }}</span>
           </button>
         }
         <button
@@ -223,4 +245,290 @@
       </hlm-dropdown-menu-group>
     }
   </hlm-dropdown-menu>
+</ng-template>
+
+<hlm-alert-dialog #moveDialog="hlmAlertDialog">
+  <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" size="sm">
+    <hlm-alert-dialog-header>
+      <hlm-alert-dialog-media
+        class="bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary"
+      >
+        <ng-icon name="lucideFolderInput" />
+      </hlm-alert-dialog-media>
+      <h2 hlmAlertDialogTitle>Share this note ?</h2>
+      <p hlmAlertDialogDescription>
+        Share this note with everyone in the workspace? It will appear in All Pages.
+      </p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button
+        hlmAlertDialogCancel
+        class="inline-flex h-10 items-center gap-1.5 rounded sm:h-8 cursor-pointer"
+      >
+        Cancel
+      </button>
+      <button
+        hlmAlertDialogAction
+        class="inline-flex h-10 items-center gap-1.5 rounded bg-light-primary px-gutter-md font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container dark:bg-dark-primary dark:text-dark-on-primary sm:h-8 cursor-pointer"
+        (click)="moveToShared()"
+      >
+        Move
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>
+
+<ng-template #readerPanel>
+  <!-- 4-Tab Switcher -->
+  <div
+    data-component-id="tabs-horizontal"
+    data-component-type="tabs"
+    data-component-variant="horizontal"
+  >
+    <div
+      role="tablist"
+      aria-label="Contextual inspector"
+      class="grid grid-cols-4 gap-0.5 p-gutter-xs rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant"
+    >
+      <button
+        role="tab"
+        id="ctx-tab-outline"
+        data-ctx-target="ctx-panel-outline"
+        aria-selected="true"
+        aria-controls="ctx-panel-outline"
+        tabindex="0"
+        class="px-1.5 py-1 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-highest text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm transition-colors duration-state-change"
+      >
+        <span data-design-text-token="label-sm">Outline</span>
+      </button>
+      <button
+        role="tab"
+        id="ctx-tab-backlinks"
+        data-ctx-target="ctx-panel-backlinks"
+        aria-selected="false"
+        aria-controls="ctx-panel-backlinks"
+        tabindex="-1"
+        class="px-1.5 py-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface font-label text-label-sm transition-colors duration-state-change"
+      >
+        <span data-design-text-token="label-sm">Links</span>
+      </button>
+      <button
+        role="tab"
+        id="ctx-tab-properties"
+        data-ctx-target="ctx-panel-properties"
+        aria-selected="false"
+        aria-controls="ctx-panel-properties"
+        tabindex="-1"
+        class="px-1.5 py-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface font-label text-label-sm transition-colors duration-state-change"
+      >
+        <span data-design-text-token="label-sm">Props</span>
+      </button>
+      <button
+        role="tab"
+        id="ctx-tab-attachments"
+        data-ctx-target="ctx-panel-attachments"
+        aria-selected="false"
+        aria-controls="ctx-panel-attachments"
+        tabindex="-1"
+        class="px-1.5 py-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface font-label text-label-sm transition-colors duration-state-change"
+      >
+        <span data-design-text-token="label-sm">Files</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Panel 1: Outline -->
+  <div
+    id="ctx-panel-outline"
+    role="tabpanel"
+    aria-labelledby="ctx-tab-outline"
+    class="flex flex-col gap-gutter-md"
+  >
+    <div class="flex flex-col gap-gutter-xs">
+      <span
+        data-design-text-token="label-md"
+        class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant px-gutter-sm"
+        >Table of contents</span
+      >
+      <div
+        class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant"
+      >
+        <p
+          data-design-text-token="body-sm"
+          class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty"
+        >
+          Add headings (<code class="font-mono text-mono-sm">#</code> or
+          <code class="font-mono text-mono-sm">##</code>) to build your table of contents.
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Preview of Backlinks below Outline -->
+    <div
+      class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant"
+    >
+      <div class="flex items-center justify-between px-gutter-xs">
+        <span
+          data-design-text-token="label-md"
+          class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >Linked mentions</span
+        >
+        <span
+          data-design-text-token="label-sm"
+          class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums"
+          >0</span
+        >
+      </div>
+      <div
+        class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant"
+      >
+        <p
+          data-design-text-token="body-sm"
+          class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty"
+        >
+          Use <code class="font-mono text-mono-sm">[[Page Name]]</code> to link related workspace
+          pages.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel 2: Backlinks (hidden by default) -->
+  <div
+    id="ctx-panel-backlinks"
+    role="tabpanel"
+    aria-labelledby="ctx-tab-backlinks"
+    class="hidden flex-col gap-gutter-sm"
+  >
+    <span
+      data-design-text-token="label-md"
+      class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+      >0 pages link here</span
+    >
+    <div
+      class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant"
+    >
+      <p
+        data-design-text-token="body-sm"
+        class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty"
+      >
+        Once saved, any page referencing this title with
+        <code class="font-mono text-mono-sm">[[...]]</code> will appear here.
+      </p>
+    </div>
+  </div>
+
+  <!-- Panel 3: Properties (hidden by default) -->
+  <div
+    id="ctx-panel-properties"
+    role="tabpanel"
+    aria-labelledby="ctx-tab-properties"
+    class="hidden flex-col gap-gutter-md"
+  >
+    <div
+      class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm"
+    >
+      <div class="flex items-center justify-between">
+        <span
+          data-design-text-token="label-md"
+          class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >Author</span
+        >
+        <span
+          data-design-text-token="body-sm"
+          class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface"
+          >Elena Vance</span
+        >
+      </div>
+      <div class="flex items-center justify-between">
+        <span
+          data-design-text-token="label-md"
+          class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >Status</span
+        >
+        <span
+          data-design-text-token="body-sm"
+          class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface"
+          >Unsaved draft</span
+        >
+      </div>
+      <div class="flex items-center justify-between">
+        <span
+          data-design-text-token="label-md"
+          class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >Created</span
+        >
+        <span
+          data-design-text-token="body-sm"
+          class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums"
+          >Dec 8, 2026</span
+        >
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel 4: Attachments (hidden by default) -->
+  <div
+    id="ctx-panel-attachments"
+    role="tabpanel"
+    aria-labelledby="ctx-tab-attachments"
+    class="hidden flex-col gap-gutter-sm"
+  >
+    <div
+      class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm"
+    >
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <i data-lucide="image" class="w-4 h-4 text-light-primary shrink-0" aria-hidden="true"></i>
+        <div class="flex flex-col min-w-0">
+          <span
+            data-design-text-token="label-md"
+            class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+            >sync-diagram.png</span
+          >
+          <span
+            data-design-text-token="label-sm"
+            class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums"
+            >412 KB</span
+          >
+        </div>
+      </div>
+    </div>
+    <div
+      class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm"
+    >
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <i
+          data-lucide="file-spreadsheet"
+          class="w-4 h-4 text-light-on-surface-variant shrink-0"
+          aria-hidden="true"
+        ></i>
+        <div class="flex flex-col min-w-0">
+          <span
+            data-design-text-token="label-md"
+            class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+            >crdt-benchmark.csv</span
+          >
+          <span
+            data-design-text-token="label-sm"
+            class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums"
+            >84 KB</span
+          >
+        </div>
+      </div>
+    </div>
+    <div
+      class="p-gutter-lg rounded-lg border border-dashed border-light-outline-variant dark:border-dark-outline-variant text-center flex flex-col items-center gap-1"
+    >
+      <i
+        data-lucide="upload-cloud"
+        class="w-5 h-5 text-light-on-surface-variant"
+        aria-hidden="true"
+      ></i>
+      <span
+        data-design-text-token="body-sm"
+        class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+        >Drop files here to attach</span
+      >
+    </div>
+  </div>
 </ng-template>

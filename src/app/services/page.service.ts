@@ -15,7 +15,7 @@ import { AuthService } from './auth.service';
 export class ConflictError extends Error {}
 
 const ROW_SELECT = `
-  id, parent_id, kind, title, allow_edit, author_id, created_at, updated_at,
+  id, parent_id, kind, title, allow_edit, visibility, author_id, created_at, updated_at,
   author:profiles!author_id(username, avatar_url)
 `;
 
@@ -105,12 +105,12 @@ export class PageService {
         { onConflict: 'user_id,page_id' },
       );
   }
- 
+
   async isFavorite(pageId: string): Promise<boolean> {
     const { data } = await this.sb.from('page_favorites').select('page_id').eq('page_id', pageId).maybeSingle();
     return !!data;
   }
- 
+
   async setFavorite(pageId: string, favorite: boolean): Promise<void> {
     const userId = this.auth.user()?.id;
     if (!userId) throw new Error('Not signed in');
@@ -119,7 +119,7 @@ export class PageService {
       : await this.sb.from('page_favorites').delete().eq('page_id', pageId);
     if (error) throw new Error(error.message);
   }
- 
+
   async setVisibility(id: string, visibility: Visibility): Promise<void> {
     const { error } = await this.sb.from('pages').update({ visibility }).eq('id', id);
     if (error) throw new Error(error.message);
@@ -149,6 +149,7 @@ export class PageService {
       kind: r.kind,
       title: r.title,
       allow_edit: r.allow_edit,
+      visibility: r.visibility,
       author_id: r.author_id,
       authorName: r.author?.username ?? 'unknown',
       authorAvatar: r.author?.avatar_url ?? null,

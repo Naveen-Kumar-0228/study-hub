@@ -1,0 +1,204 @@
+<div
+  class="w-full max-w-3xl mx-auto px-gutter-lg sm:px-gutter-xl py-section flex flex-col gap-section"
+>
+  <!-- Page Intro + Fast Capture Box -->
+  <section aria-labelledby="quick-notes-heading" class="flex flex-col gap-gutter-lg">
+    <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <h1
+          id="quick-notes-heading"
+          data-design-text-token="headline-lg"
+          class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface"
+        >
+          Capture in seconds
+        </h1>
+        <p
+          data-design-text-token="body-md"
+          class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-balance"
+        >
+          Jot down rough thoughts in Markdown and promote them to shared workspace pages whenever
+          you are ready.
+        </p>
+      </div>
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <span
+          class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm"
+        >
+          <ng-icon name="lucideLock" size="12" aria-hidden="true"></ng-icon>
+          <span data-design-text-token="label-sm">Private until moved</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Minimal Fast Capture Card -->
+    <div
+      class="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-mdzzzz"
+    >
+      <input
+        id="qn-title-input"
+        type="text"
+        aria-label="Quick title (optional)"
+        placeholder="Title..."
+        [disabled]="saving()"
+        class="w-full bg-transparent px-0 pb-gutter-sm font-title text-title-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline focus:outline-none focus:ring-0 focus:border-light-primary"
+        [(value)]="title"
+        (input)="title.set($event.target.value)"
+      />
+      <app-markdown-editor [(value)]="body" [readOnly]="saving()" mode="source" />
+      <div
+        class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm dark:border-dark-outline-variant"
+      >
+        <div class="flex items-center gap-gutter-xs">
+          <span
+            data-design-text-token="label-sm"
+            class="hidden sm:inline pl-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >Markdown · <code class="font-mono text-mono-sm">Cmd+Enter</code> to save</span
+          >
+        </div>
+        <button
+          type="submit"
+          class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="createNote()"
+          [disabled]="loading() || saving() || !!deletingId()"
+          [attr.aria-busy]="saving()"
+          (keydown.control.enter)="createNote()"
+          (keydown.meta.enter)="createNote()"
+        >
+          <span data-design-text-token="label-lg">{{ saving() ? 'Saving...' : 'Save quick note' }}</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Saved Quick Notes List -->
+  <section aria-labelledby="saved-notes-heading" class="flex flex-col gap-gutter-md">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <h2
+          id="saved-notes-heading"
+          data-design-text-token="title-md"
+          class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface"
+        >
+          Captured notes
+        </h2>
+        @if (!loading() && !loadError()) {
+        <span
+          id="qn-count"
+          data-design-text-token="label-md"
+          class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums"
+          >{{ quickNotes().length }} notes</span
+        >
+        }
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <div class="relative text-light-on-surface-variant">
+          <ng-icon
+            name="lucideSearch"
+            size="14"
+            class="text-light-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+          ></ng-icon>
+          <input
+            id="qn-search-input"
+            type="search"
+            aria-label="Filter quick notes"
+            placeholder="Filter notes..."
+            class="w-44 sm:w-52 pl-8 pr-2.5 py-1 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus:border-light-primary"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div id="qn-list" class="flex flex-col gap-gutter-md" [attr.aria-busy]="loading()">
+      @if (loading()) {
+        <span class="sr-only" role="status">Loading quick notes...</span>
+        @for (placeholder of [1, 2, 3]; track placeholder) {
+          <div
+            aria-hidden="true"
+            class="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md"
+          >
+            <div class="quick-note-shimmer h-5 w-2/5 rounded"></div>
+            <div class="quick-note-shimmer h-4 w-full rounded"></div>
+            <div class="quick-note-shimmer h-4 w-3/4 rounded"></div>
+          </div>
+        }
+      } @else if (loadError()) {
+        <div role="alert" class="font-body text-body-sm text-light-error dark:text-dark-error">
+          Could not load quick notes.
+          <button type="button" class="underline cursor-pointer" (click)="loadNotes()">Try again</button>
+        </div>
+      } @else {
+      @for (note of quickNotes(); track note.id) {
+        <article
+          class="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md"
+        >
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h3
+                data-design-text-token="title-md"
+                class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface"
+              >
+              <a routerLink="/pages/{{ note.id }}">
+                {{ note.title }}
+              </a>
+              </h3>
+            </div>
+            <span
+              data-design-text-token="label-sm"
+              class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0"
+              >{{ ago(note.at) }}</span
+            >
+          </div>
+
+          <div
+            class="flex flex-wrap items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant"
+          >
+            <div class="flex items-center gap-gutter-sm">
+              <button
+                type="button"
+                class="inline-flex items-center justify-center gap-1.5 px-gutter-md h-8 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:border-light-primary transition-colors duration-state-change cursor-pointer"
+                [hlmAlertDialogTriggerFor]="moveDialog"
+                (click)="movingId.set(note.id)"
+              >
+                <ng-icon name="lucideFolderInput" size="14" color="#3525cd"></ng-icon>
+                <span data-design-text-token="label-md">Move to shared pages</span>
+              </button>
+              <button
+                type="button"
+                [attr.aria-label]="deletingId() === note.id ? 'Deleting quick note' : 'Delete quick note'"
+                [attr.aria-busy]="deletingId() === note.id"
+                [disabled]="saving() || !!deletingId()"
+                (click)="deleteNote(note.id)"
+                class="inline-flex items-center justify-center gap-1 w-auto min-w-8 h-8 rounded-sm text-light-error hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-error transition-colors duration-state-change cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <ng-icon name="lucideTrash2" size="16" class="text-light-error"></ng-icon>
+              </button>
+            </div>
+          </div>
+        </article>
+      }
+      }
+    </div>
+  </section>
+</div>
+
+<hlm-alert-dialog #moveDialog="hlmAlertDialog">
+  <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" size="sm">
+    <hlm-alert-dialog-header>
+      <hlm-alert-dialog-media
+        class="bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary"
+      >
+        <ng-icon name="lucideFolderInput" />
+      </hlm-alert-dialog-media>
+      <h2 hlmAlertDialogTitle>
+        Share this note ?
+      </h2>
+      <p hlmAlertDialogDescription>
+        Share this note with everyone in the workspace? It will appear in All Pages.
+      </p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button hlmAlertDialogCancel class="inline-flex h-10 items-center gap-1.5 rounded sm:h-8 cursor-pointer">Cancel</button>
+      <button hlmAlertDialogAction class="inline-flex h-10 items-center gap-1.5 rounded bg-light-primary px-gutter-md font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container dark:bg-dark-primary dark:text-dark-on-primary sm:h-8 cursor-pointer" (click)="moveToShared()">Move</button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

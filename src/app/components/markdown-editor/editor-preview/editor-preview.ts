@@ -40,8 +40,7 @@ function sanitizeMarkdownHtml(html: string): string {
       .map((declaration) => declaration.split(':').map((part) => part.trim()))
       .filter(
         ([property, value]) =>
-          /^--shiki-(light|dark)$/i.test(property ?? '') &&
-          /^#[\da-f]{3,8}$/i.test(value ?? ''),
+          /^--shiki-(light|dark)$/i.test(property ?? '') && /^#[\da-f]{3,8}$/i.test(value ?? ''),
       )
       .map(([property, value]) => `${property}:${value}`);
 
@@ -74,6 +73,13 @@ const highlighter = createHighlighterCore({
   engine: createJavaScriptRegexEngine(),
 });
 
+function escapeHtml(value: string): string {
+  return value.replace(
+    /[&<>"']/g,
+    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!,
+  );
+}
+
 const marked = new Marked(
   { gfm: true, breaks: false },
   markedAlert(),
@@ -104,12 +110,25 @@ const marked = new Marked(
         ? language.toLowerCase()
         : 'text';
 
-      return loadedHighlighter.codeToHtml(code, {
+      const highlighted = loadedHighlighter.codeToHtml(code, {
         lang: supportedLanguage,
         themes: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
         defaultColor: false,
         structure: 'classic',
       });
+
+      // Show what the author typed (e.g. "ts"), falling back to "text".
+      const label = escapeHtml(language.trim() || 'text');
+
+      return (
+        `<div class="code-block">` +
+        `<div class="code-header">` +
+        `<span class="code-lang">${label}</span>` +
+        `<button type="button" class="code-copy" aria-label="Copy code">Copy</button>` +
+        `</div>` +
+        highlighted +
+        `</div>`
+      );
     },
   }),
 );
@@ -174,13 +193,37 @@ export class EditorPreview {
     });
   }
 
-  /** Open external links in a new tab so you never lose an unsaved page. */
   protected onClick(event: MouseEvent): void {
-    const link = (event.target as HTMLElement).closest('a');
+    const target = event.target as HTMLElement;
+
+    const copyButton = target.closest<HTMLButtonElement>('button.code-copy');
+    if (copyButton) {
+      void this.copyCode(copyButton);
+      return;
+    }
+
+    const link = target.closest('a');
     const href = link?.getAttribute('href') ?? '';
     if (link && /^(https?:|mailto:)/i.test(href)) {
       event.preventDefault();
       window.open(href, '_blank', 'noopener,noreferrer');
     }
+  }
+
+  private async copyCode(button: HTMLButtonElement): Promise<void> {
+    const code = button.closest('.code-block')?.querySelector('pre')?.textContent ?? '';
+    let label = 'Copied';
+    try {
+      await navigator.clipboard.writeText(code.replace(/\n$/, ''));
+    } catch {
+      label = 'Failed';
+    }
+    button.textContent = label;
+    button.dataset['state'] = label.toLowerCase();
+    setTimeout(() => {
+      if (!button.isConnected) return;
+      button.textContent = 'Copy';
+      delete button.dataset['state'];
+    }, 1500);
   }
 }
